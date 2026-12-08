@@ -23,6 +23,36 @@ const TITLE = 'Free SEO Checker – Rank Math-Style Content Analysis';
 const DESCRIPTION =
   'Free SEO checker: paste your article to get SEO and readability scores and the top fixes, based on Google’s guidelines. Runs in your browser.';
 
+const HTACCESS = `# For Apache / LiteSpeed hosts such as Hostinger. Other hosts ignore this file.
+
+RewriteEngine On
+
+# Always use HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Compress text files (the page is about 640 KB, about 210 KB compressed)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml application/xml
+</IfModule>
+
+# Caching: always check for a new version of the page; keep the image a week
+<IfModule mod_headers.c>
+  <FilesMatch "\\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\\.(jpg|png|webp)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+
+  # Security headers
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+`;
+
 function seoHead() {
   const raw = process.env.SITE_URL?.trim();
   const site = raw ? new URL(raw).href.replace(/\/?$/, '/') : null;
@@ -91,6 +121,26 @@ function seoHead() {
         ...(site ? ['', `Sitemap: ${site}sitemap.xml`] : []),
       ];
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') + '\n' });
+      // .htaccess for Apache/LiteSpeed hosts (Hostinger and similar); others ignore it.
+      // With SITE_URL, any other address that serves these files (for example
+      // saasnudge.com/seo/ when a subdomain folder sits inside the main site)
+      // redirects to the one canonical address.
+      const canonicalRedirect = site
+        ? [
+            '',
+            '# Only one address for this page',
+            `RewriteCond %{HTTP_HOST} !^${new URL(site).hostname.replace(/\./g, '\\.')}$ [NC]`,
+            `RewriteRule ^ ${site} [L,R=301]`,
+          ].join('\n')
+        : '';
+      this.emitFile({
+        type: 'asset',
+        fileName: '.htaccess',
+        source: HTACCESS.replace(
+          '# Always use HTTPS',
+          `${canonicalRedirect.trim() ? canonicalRedirect.trimStart() + '\n\n' : ''}# Always use HTTPS`,
+        ),
+      });
       if (site)
         this.emitFile({
           type: 'asset',
