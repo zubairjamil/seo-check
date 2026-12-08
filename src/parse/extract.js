@@ -179,7 +179,7 @@ function imageRecord(node, from, ctx) {
     width: a.width ?? null,
     height: a.height ?? null,
     decorative: a.decorative === true,
-    filename: fileNameOf(src),
+    filename: a.filename || fileNameOf(src),
     from,
     to: from + 1,
     inToc: ctx.inToc,

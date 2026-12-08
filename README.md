@@ -24,6 +24,13 @@ documentation: [tests/calibration/google-rules.json](tests/calibration/google-ru
 `node scripts/sample-report.mjs` prints the full report for the built-in sample
 article. A copy is in [docs/sample-report.md](docs/sample-report.md).
 
+## Adding a paste fixture
+
+Open `tools/clipboard-capture.html` in a browser, paste from the editor you want
+to support (Google Docs, Word, Notion…) and save the HTML into
+`tests/fixtures/paste/` with an `.expected.json` next to it (heading, list, link
+and image counts). The unit tests and the browser tests pick it up automatically.
+
 ## How to add a check
 
 1. Add an object to the right group file in `src/checks/` (for example
@@ -41,5 +48,5 @@ The UI never needs to change: it renders whatever the registry returns.
 - [x] Phase 1: setup
 - [x] Phase 2: text and parsing
 - [x] Phase 3: checks and scoring
-- [ ] Phase 4: interface
+- [x] Phase 4: interface
 - [ ] Phase 5: polish

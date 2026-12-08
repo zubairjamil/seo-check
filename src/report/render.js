@@ -1,0 +1,331 @@
+import { el, clear } from '../ui/dom.js';
+import { scoreRing } from './rings.js';
+import { searchPreview } from './preview.js';
+
+const ICON = { good: '✓', warn: '!', bad: '✕', skip: '–' };
+const STATUS_TEXT = { good: 'Passed', warn: 'Warning', bad: 'Failed', skip: 'Skipped' };
+const EVIDENCE = {
+  google: ['Google', 'In Google’s documentation or Lighthouse'],
+  'best-practice': ['Best practice', 'Established SEO best practice'],
+  'ctr-heuristic': ['CTR tip', 'Click-through heuristic: can help clicks, not rankings'],
+};
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+/**
+ * Render the report. The UI only renders; all logic lives in analyze().
+ * @param {HTMLElement} root
+ * @param {object} a  Analysis
+ * @param {{filter: 'problems'|'all', preview: 'desktop'|'mobile', history: string|null,
+ *   onChange: () => void, onCopy: () => void, onExport: () => void,
+ *   onClearHistory: () => void, onShowWhere?: (check: object) => void}} ui
+ */
+export function renderReport(root, a, ui) {
+  clear(root);
+  if (!a.stats.words) {
+    root.append(welcomeBlock(ui));
+    return;
+  }
+  root.append(
+    scoresBlock(a),
+    fixFirstBlock(a),
+    statsBlock(a),
+    previewBlock(a, ui),
+    ui.history
+      ? el(
+          'p',
+          { class: 'history-note' },
+          `You analysed “${a.inputs.keyword}” before on this device on ${ui.history}. `,
+          el(
+            'button',
+            { type: 'button', class: 'linkish', onclick: ui.onClearHistory },
+            'Clear keyword history',
+          ),
+        )
+      : null,
+    controlsBlock(ui),
+    ...a.groups.map((g) => groupBlock(g, a, ui)),
+  );
+}
+
+function welcomeBlock(ui) {
+  const steps = [
+    [
+      'Paste',
+      'your article from Google Docs, Word, Notion or a web page. Headings, links and images are kept.',
+    ],
+    ['Add', 'your focus keyword, SEO title and meta description.'],
+    ['Fix', 'the top issues. Both scores update as you type.'],
+  ];
+  return el(
+    'section',
+    { class: 'card welcome' },
+    el(
+      'div',
+      { class: 'welcome__art', 'aria-hidden': 'true' },
+      el('span', { class: 'welcome__dot welcome__dot--a' }),
+      el('span', { class: 'welcome__dot welcome__dot--b' }),
+      el('span', { class: 'welcome__dot welcome__dot--c' }),
+    ),
+    el('h2', {}, 'Your report appears here'),
+    el(
+      'ol',
+      { class: 'welcome__steps' },
+      steps.map(([b, t]) => el('li', {}, el('strong', {}, b), ' ', t)),
+    ),
+    ui.onLoadSample
+      ? el(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn--primary',
+            id: 'welcome-sample',
+            onclick: ui.onLoadSample,
+          },
+          'Try it with a sample article',
+        )
+      : null,
+    el('p', { class: 'hint' }, 'Everything runs in your browser. Nothing you paste is uploaded.'),
+  );
+}
+
+function scoresBlock(a) {
+  const n = a.scores.a11y.issues;
+  return el(
+    'div',
+    { class: 'scores', 'aria-live': 'polite' },
+    scoreRing('SEO', a.scores.seo),
+    scoreRing('Readability', a.scores.readability),
+    el(
+      'a',
+      { class: `a11y-chip${n ? ' a11y-chip--warn' : ''}`, href: '#group-accessibility' },
+      el('span', { 'aria-hidden': 'true' }, '♿'),
+      ` ${n} accessibility tip${n === 1 ? '' : 's'}`,
+    ),
+  );
+}
+
+function fixFirstBlock(a) {
+  if (!a.fixFirst.length) {
+    return el(
+      'section',
+      { class: 'card fix fix--done', 'aria-labelledby': 'fix-h' },
+      el('h2', { id: 'fix-h' }, 'Fix these first'),
+      el(
+        'p',
+        {},
+        a.stats.words
+          ? '🎉 Nothing important left to fix.'
+          : 'Paste or write your article to get started.',
+      ),
+    );
+  }
+  return el(
+    'section',
+    { class: 'card fix', 'aria-labelledby': 'fix-h' },
+    el('h2', { id: 'fix-h' }, 'Fix these first'),
+    el(
+      'ol',
+      { class: 'fix__list' },
+      a.fixFirst.map((f) =>
+        el(
+          'li',
+          { class: `fix__item fix__item--${f.status}` },
+          el(
+            'a',
+            { href: `#check-${f.id}` },
+            el('span', { class: 'fix__label' }, f.label),
+            f.gain > 0
+              ? el(
+                  'span',
+                  {
+                    class: 'fix__gain',
+                    title: `Adds about ${f.gain} points to the ${f.score === 'seo' ? 'SEO' : 'Readability'} score`,
+                  },
+                  `+${f.gain} ${f.score === 'seo' ? 'SEO' : 'Read'}`,
+                )
+              : null,
+          ),
+          el('p', { class: 'fix__tip' }, f.tip || f.msg),
+        ),
+      ),
+    ),
+  );
+}
+
+function statsBlock(a) {
+  const s = a.stats;
+  const items = [
+    ['Words', s.words.toLocaleString('en-US')],
+    ['Reading time', `${s.readingMinutes} min`],
+    ['Sentences', s.sentences],
+    ['Paragraphs', s.paragraphs],
+    ['Headings', s.headings],
+    ['Links', `${s.internalLinks} in · ${s.externalLinks} out`],
+    ['Media', s.media],
+    ['Keyword', a.inputs.keyword ? `${s.keywordUses}× · ${s.keywordDensity}%` : '—'],
+    ['Language', `${a.language.name}${a.language.source === 'override' ? '' : ' (detected)'}`],
+  ];
+  return el(
+    'dl',
+    { class: 'stats' },
+    items.map(([k, v]) => el('div', { class: 'stat' }, el('dt', {}, k), el('dd', {}, String(v)))),
+  );
+}
+
+function previewBlock(a, ui) {
+  const tab = (mode, label) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        role: 'tab',
+        class: 'seg__btn',
+        'aria-selected': String(ui.preview === mode),
+        onclick: () => {
+          ui.preview = mode;
+          ui.onChange();
+        },
+      },
+      label,
+    );
+  return el(
+    'section',
+    { class: 'card preview', 'aria-labelledby': 'preview-h' },
+    el(
+      'div',
+      { class: 'card__head' },
+      el('h2', { id: 'preview-h' }, 'Google preview'),
+      el(
+        'div',
+        { class: 'seg', role: 'tablist', 'aria-label': 'Preview device' },
+        tab('desktop', 'Desktop'),
+        tab('mobile', 'Mobile'),
+      ),
+    ),
+    searchPreview(a, ui.preview),
+  );
+}
+
+function controlsBlock(ui) {
+  const opt = (value, label) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'seg__btn',
+        'aria-pressed': String(ui.filter === value),
+        onclick: () => {
+          ui.filter = value;
+          ui.onChange();
+        },
+      },
+      label,
+    );
+  return el(
+    'div',
+    { class: 'controls' },
+    el(
+      'div',
+      { class: 'seg', role: 'group', 'aria-label': 'Show checks' },
+      opt('problems', 'Problems only'),
+      opt('all', 'All checks'),
+    ),
+    el(
+      'div',
+      { class: 'controls__export' },
+      el(
+        'button',
+        { type: 'button', class: 'btn btn--ghost', id: 'copy-report', onclick: ui.onCopy },
+        'Copy report',
+      ),
+      el(
+        'button',
+        { type: 'button', class: 'btn btn--ghost', id: 'export-json', onclick: ui.onExport },
+        'Download JSON',
+      ),
+    ),
+  );
+}
+
+function groupBlock(g, a, ui) {
+  const checks = a.checks.filter((c) => c.group === g.name);
+  const shown =
+    ui.filter === 'all' ? checks : checks.filter((c) => c.status === 'bad' || c.status === 'warn');
+  const tone = g.errors ? 'warn' : 'good';
+  return el(
+    'section',
+    {
+      class: `card group group--${tone}`,
+      id: `group-${slug(g.name)}`,
+      'aria-labelledby': `gh-${slug(g.name)}`,
+    },
+    el(
+      'h3',
+      { class: 'group__head', id: `gh-${slug(g.name)}` },
+      el('span', {}, g.name),
+      el(
+        'span',
+        { class: `group__summary group__summary--${tone}` },
+        g.summary + (g.tips ? ` · ${g.tips} tip${g.tips === 1 ? '' : 's'}` : ''),
+      ),
+    ),
+    shown.length
+      ? el(
+          'ul',
+          { class: 'checks' },
+          shown.map((c) => checkItem(c, ui)),
+        )
+      : el(
+          'p',
+          { class: 'group__empty' },
+          'No problems here. Choose “All checks” to see every result.',
+        ),
+  );
+}
+
+function checkItem(c, ui) {
+  const [badge, badgeTitle] = EVIDENCE[c.evidence];
+  const failed = c.status === 'bad' || c.status === 'warn';
+  return el(
+    'li',
+    { class: `check check--${c.status}`, id: `check-${c.id}`, dataset: { checkId: c.id } },
+    el(
+      'span',
+      { class: 'check__icon', role: 'img', 'aria-label': STATUS_TEXT[c.status] },
+      ICON[c.status],
+    ),
+    el(
+      'div',
+      { class: 'check__body' },
+      el(
+        'div',
+        { class: 'check__top' },
+        el('span', { class: 'check__label' }, c.label),
+        el('span', { class: `badge badge--${c.evidence}`, title: badgeTitle }, badge),
+        c.tier === 'critical' && failed
+          ? el('span', { class: 'badge badge--critical' }, 'Critical')
+          : null,
+      ),
+      el('p', { class: 'check__msg' }, c.msg),
+      failed && c.tip ? el('p', { class: 'check__tip' }, el('strong', {}, 'Fix: '), c.tip) : null,
+      el(
+        'div',
+        { class: 'check__links' },
+        failed && c.items?.length && ui.onShowWhere
+          ? el(
+              'button',
+              { type: 'button', class: 'linkish', onclick: () => ui.onShowWhere(c) },
+              'Show me where',
+            )
+          : null,
+        failed && c.source
+          ? el(
+              'a',
+              { href: c.source, target: '_blank', rel: 'noopener noreferrer', class: 'linkish' },
+              'Why it matters ↗',
+            )
+          : null,
+      ),
+    ),
+  );
+}

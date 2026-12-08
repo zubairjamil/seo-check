@@ -5,19 +5,277 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; worker-src 'self' blob:"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Free SEO Checker – Content Analysis for Any Site</title>
+    <title>Free SEO Checker – Rank Math-Style Content Analysis for Any Site</title>
     <meta
       name="description"
-      content="Paste your article and get an SEO score, a readability score and a ranked list of fixes. Runs entirely in your browser."
+      content="Paste your article and get an SEO score, a readability score and a ranked list of fixes, checked against Google’s guidelines. Free, private: your content never leaves your browser."
+    />
+    <meta name="theme-color" content="#4f46e5" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 34l9 9 19-21' stroke='white' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
   </head>
   <body>
-    <main>
-      <h1>Free SEO Content Checker</h1>
-      <p id="engine-status" role="status" aria-live="polite">Loading analysis engine…</p>
+    <a class="skip-link" href="#report">Skip to the report</a>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href="#top" aria-label="Free SEO Content Checker, home">
+          <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#6366f1" />
+                <stop offset="1" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#g1)" />
+            <path
+              d="M18 34l9 9 19-21"
+              stroke="#fff"
+              stroke-width="7"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand__name">SEO Content Checker</span>
+        </a>
+        <p class="privacy-pill">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"
+              fill="currentColor"
+              opacity=".18"
+            />
+            <path
+              d="M8.5 12.5l2.5 2.5 4.5-5"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+          Your content never leaves your browser
+        </p>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <h1>Free SEO Content Checker</h1>
+        <p class="hero__lead">
+          Paste your article from Google Docs, Word or your website. Get an SEO score, a readability
+          score and the fixes that matter most, checked against Google’s own guidelines.
+        </p>
+      </section>
+
+      <div class="app wrap">
+        <div class="app__left">
+          <section class="card" aria-labelledby="target-h">
+            <h2 id="target-h" class="card__title">Target</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="keyword">Focus keyword</label>
+                <input
+                  id="keyword"
+                  name="keyword"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="e.g. running shoes"
+                />
+              </div>
+              <div class="field">
+                <label for="contentType">Content type</label>
+                <select id="contentType" name="contentType">
+                  <option value="blog">Blog post</option>
+                  <option value="pillar">Pillar / guide</option>
+                  <option value="product">Product page</option>
+                  <option value="landing">Landing page</option>
+                  <option value="news">News article</option>
+                </select>
+              </div>
+            </div>
+            <label class="check"
+              ><input id="pillar" name="pillar" type="checkbox" /> This is pillar content (longer
+              target, needs a table of contents)</label
+            >
+            <details class="more">
+              <summary>More options</summary>
+              <div class="field">
+                <label for="secondary"
+                  >Secondary keywords <span class="hint">up to 4, comma-separated</span></label
+                >
+                <input
+                  id="secondary"
+                  name="secondary"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="trail running shoes, cushioning"
+                />
+              </div>
+              <div class="field">
+                <label for="relatedTerms"
+                  >Related terms
+                  <span class="hint"
+                    >one per line: topics, People Also Ask questions or competitors’ H2s</span
+                  ></label
+                >
+                <textarea
+                  id="relatedTerms"
+                  name="relatedTerms"
+                  rows="4"
+                  placeholder="heel drop&#10;how often should you replace running shoes"
+                ></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="benchmark"
+                    >Top results’ average words <span class="hint">optional</span></label
+                  >
+                  <input
+                    id="benchmark"
+                    name="benchmark"
+                    type="number"
+                    min="0"
+                    step="50"
+                    inputmode="numeric"
+                    placeholder="e.g. 1800"
+                  />
+                </div>
+                <div class="field">
+                  <label for="language">Language</label>
+                  <select id="language" name="language">
+                    <option value="auto">Auto-detect</option>
+                    <option value="en">English</option>
+                    <option value="ur">Urdu</option>
+                    <option value="ar">Arabic</option>
+                    <option value="fa">Persian</option>
+                    <option value="hi">Hindi</option>
+                    <option value="und">Other</option>
+                  </select>
+                  <p class="hint" id="language-detected" aria-live="polite"></p>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section class="card" aria-labelledby="serp-h">
+            <h2 id="serp-h" class="card__title">Search appearance</h2>
+            <div class="field">
+              <label for="title">SEO title</label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                autocomplete="off"
+                placeholder="The title Google shows as the headline"
+              />
+              <div class="pxbar" id="title-bar" aria-hidden="true"><span></span></div>
+              <p class="hint pxbar__text" id="title-bar-text"></p>
+            </div>
+            <div class="field">
+              <label for="metaDescription">Meta description</label>
+              <textarea
+                id="metaDescription"
+                name="metaDescription"
+                rows="3"
+                placeholder="A short summary that makes people want to click"
+              ></textarea>
+              <div class="pxbar" id="meta-bar" aria-hidden="true"><span></span></div>
+              <p class="hint pxbar__text" id="meta-bar-text"></p>
+            </div>
+            <div class="field">
+              <label for="url">Page URL</label>
+              <input
+                id="url"
+                name="url"
+                type="url"
+                autocomplete="off"
+                inputmode="url"
+                placeholder="https://example.com/blog/your-post"
+              />
+            </div>
+          </section>
+
+          <section class="card editor-card" aria-labelledby="content-h">
+            <div class="card__head">
+              <h2 id="content-h" class="card__title">Content</h2>
+              <div class="seg" role="tablist" aria-label="Content view">
+                <button
+                  type="button"
+                  role="tab"
+                  class="seg__btn"
+                  id="tab-editor"
+                  aria-selected="true"
+                  aria-controls="pane-editor"
+                >
+                  Editor
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="seg__btn"
+                  id="tab-source"
+                  aria-selected="false"
+                  aria-controls="pane-source"
+                >
+                  HTML source
+                </button>
+              </div>
+            </div>
+            <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+            <div id="pane-editor" role="tabpanel" aria-labelledby="tab-editor" class="editor-pane">
+              <div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting"></div>
+              <div id="editor" class="editor"></div>
+            </div>
+            <div id="pane-source" role="tabpanel" aria-labelledby="tab-source" hidden>
+              <label for="source" class="sr-only">HTML or Markdown source</label>
+              <textarea
+                id="source"
+                class="source"
+                spellcheck="false"
+                placeholder="Paste HTML, a full page’s source, Markdown or plain text"
+              ></textarea>
+              <div class="source__actions">
+                <p class="hint">
+                  A full page is reduced to its main content. Empty title, description and URL
+                  fields are filled from it.
+                </p>
+                <button type="button" class="btn btn--primary" id="apply-source">
+                  Analyse this source
+                </button>
+              </div>
+            </div>
+            <div class="editor-foot">
+              <span id="wordcount" aria-live="polite">0 words</span>
+              <span id="savestate" class="hint"></span>
+              <span class="editor-foot__actions">
+                <button type="button" class="btn btn--ghost" id="load-sample">Load sample</button>
+                <button type="button" class="btn btn--ghost" id="start-new">Start new</button>
+              </span>
+            </div>
+          </section>
+        </div>
+
+        <aside class="app__right" aria-label="SEO report">
+          <div id="report" class="report" tabindex="-1">
+            <p class="report__loading">Loading the analysis engine…</p>
+          </div>
+        </aside>
+      </div>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <p>
+          Runs entirely in your browser. Drafts, inputs and keyword history are kept in this browser
+          only.
+        </p>
+        <button type="button" class="linkish" id="clear-data">Clear my data</button>
+      </div>
+    </footer>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

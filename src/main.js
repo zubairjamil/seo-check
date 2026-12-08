@@ -1,34 +1,414 @@
 import AnalyzerWorker from './worker.js?worker&inline';
 import './styles.css';
+import { createEditor, makeH1, hasH1 } from './editor/setup.js';
+import { createToolbar } from './editor/toolbar.js';
+import { setupImagePopover, setupLinkPrompt } from './editor/popovers.js';
+import { cleanPastedHtml } from './editor/pasteClean.js';
+import { renderReport } from './report/render.js';
+import { reportToText } from './report/text.js';
+import { el, $, clear } from './ui/dom.js';
+import { saveDraft, loadDraft, clearDraft, clearAllData } from './storage.js';
+import { rememberKeyword, clearKeywordHistory } from './history.js';
+import { detectInput } from './parse/detect.js';
+import { markdownToDom, plainTextToDom } from './parse/markdown.js';
+import { extractMainContent } from './parse/mainContent.js';
+import { extractHead } from './parse/head.js';
+import { countWords } from './text/words.js';
+import {
+  textWidth,
+  TITLE_FONT_PX,
+  TITLE_MAX_PX,
+  DESCRIPTION_FONT_PX,
+  DESCRIPTION_MAX_PX_DESKTOP,
+} from './text/pixels.js';
+import { SAMPLE_DOC, SAMPLE_INPUTS } from './sample.js';
 
+const FIELDS = [
+  'keyword',
+  'contentType',
+  'pillar',
+  'secondary',
+  'relatedTerms',
+  'benchmark',
+  'title',
+  'metaDescription',
+  'url',
+  'language',
+];
+const MAX_WORDS = 50000;
+const ANALYZE_DELAY = 300;
+const SAVE_DELAY = 2000;
+
+// ---------- state ----------
+const ui = {
+  filter: 'problems',
+  preview: 'desktop',
+  history: null,
+  onChange: () => render(),
+  onCopy,
+  onExport,
+  onClearHistory,
+};
+const session = {
+  keywordSeen: new Map(),
+  pageH1: [],
+  htmlLang: '',
+  lastAnalysis: null,
+  sourceDoc: null,
+};
+let analyzeTimer = 0;
+let saveTimer = 0;
+let requestId = 0;
+
+// ---------- worker ----------
 const worker = new AnalyzerWorker();
-let nextId = 0;
-const pending = new Map();
-
-worker.onmessage = (event) => {
-  const { id } = event.data;
-  const resolve = pending.get(id);
-  if (resolve) {
-    pending.delete(id);
-    resolve(event.data);
+worker.onmessage = ({ data }) => {
+  if (data.id !== requestId) return; // a newer request is on its way
+  session.pending = false;
+  if (!data.ok) {
+    notify(`Analysis error: ${data.error}`);
+    return;
   }
+  session.lastAnalysis = data.analysis;
+  document.body.dataset.analysed = String(data.id);
+  render();
 };
 
-/** Send a document to the worker and resolve with its Analysis. */
-export function requestAnalysis(doc, inputs) {
-  const id = ++nextId;
-  return new Promise((resolve) => {
-    pending.set(id, resolve);
-    worker.postMessage({ id, doc, inputs });
+// ---------- inputs ----------
+const field = (name) => document.getElementById(name);
+
+function readInputs() {
+  const out = {};
+  for (const name of FIELDS) {
+    const f = field(name);
+    out[name] = f.type === 'checkbox' ? f.checked : f.value;
+  }
+  return out;
+}
+
+function writeInputs(values = {}) {
+  for (const name of FIELDS) {
+    if (!(name in values)) continue;
+    const f = field(name);
+    if (f.type === 'checkbox') f.checked = Boolean(values[name]);
+    else f.value = values[name] ?? '';
+  }
+  updatePixelBars();
+}
+
+function keywordHistoryFor(keyword) {
+  const k = keyword.trim().toLowerCase();
+  if (!k) return null;
+  if (!session.keywordSeen.has(k)) session.keywordSeen.set(k, rememberKeyword(k));
+  return session.keywordSeen.get(k);
+}
+
+function updatePixelBars() {
+  bar('title', field('title').value, TITLE_FONT_PX, TITLE_MAX_PX, 285);
+  bar('meta', field('metaDescription').value, DESCRIPTION_FONT_PX, DESCRIPTION_MAX_PX_DESKTOP, 400);
+}
+
+function bar(id, text, font, max, min) {
+  const w = Math.round(textWidth(text, font));
+  const state = !text ? 'empty' : w > max ? 'over' : w < min ? 'short' : 'ok';
+  const fill = $(`#${id}-bar span`);
+  fill.style.width = `${Math.min(100, (w / max) * 100)}%`;
+  $(`#${id}-bar`).dataset.state = state;
+  const words = { empty: 'Empty', over: 'will be cut off', short: 'short', ok: 'fits' };
+  $(`#${id}-bar-text`).textContent = text ? `${w} / ${max} px · ${words[state]}` : '';
+}
+
+// ---------- analysis ----------
+function trimToWords(doc, max) {
+  let used = 0;
+  const content = [];
+  for (const node of doc.content || []) {
+    if (used >= max) break;
+    content.push(node);
+    used += countWords(JSON.stringify(node).replace(/"type":"[^"]*"|"attrs":\{[^}]*\}/g, ' '));
+  }
+  return { ...doc, content };
+}
+
+function scheduleAnalysis() {
+  session.pending = true;
+  clearTimeout(analyzeTimer);
+  analyzeTimer = setTimeout(runAnalysis, ANALYZE_DELAY);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, SAVE_DELAY);
+}
+
+function runAnalysis() {
+  session.pending = true;
+  const inputs = readInputs();
+  let doc = editor.getJSON();
+  const words = countWords(editor.getText({ blockSeparator: '\n' }));
+  $('#wordcount').textContent = `${words.toLocaleString('en-US')} word${words === 1 ? '' : 's'}`;
+  if (words > MAX_WORDS) {
+    doc = trimToWords(doc, MAX_WORDS);
+    notify(
+      `This text has ${words.toLocaleString('en-US')} words. Only the first ${MAX_WORDS.toLocaleString('en-US')} are analysed.`,
+    );
+  }
+  ui.history = null;
+  const seen = keywordHistoryFor(inputs.keyword);
+  if (seen)
+    ui.history = new Date(seen).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  requestId++;
+  worker.postMessage({
+    id: requestId,
+    doc,
+    inputs: {
+      ...inputs,
+      pageH1: session.pageH1,
+      htmlLang: session.htmlLang,
+      keywordSeenOn: seen,
+      now: new Date().toISOString(),
+    },
   });
 }
 
-async function boot() {
-  const status = document.getElementById('engine-status');
-  const sample = { type: 'doc', content: [{ type: 'paragraph' }] };
-  const result = await requestAnalysis(sample, {});
-  status.textContent = result.ok ? 'Analysis engine ready' : `Engine error: ${result.error}`;
-  status.dataset.state = result.ok ? 'ready' : 'error';
+function render() {
+  if (!session.lastAnalysis) return;
+  const a = session.lastAnalysis;
+  renderReport($('#report'), a, ui);
+  const lang = a.language;
+  $('#language-detected').textContent = lang.source === 'override' ? '' : `Detected: ${lang.name}`;
 }
 
-boot();
+// ---------- notices ----------
+let noticeTimer = 0;
+function notify(message, action) {
+  const box = $('#notice');
+  clear(box);
+  box.append(el('span', {}, message));
+  if (action)
+    box.append(
+      el(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn--small btn--primary',
+          onclick: () => {
+            action.run();
+            box.hidden = true;
+          },
+        },
+        action.label,
+      ),
+    );
+  box.append(
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'notice__close',
+        'aria-label': 'Dismiss',
+        onclick: () => (box.hidden = true),
+      },
+      '×',
+    ),
+  );
+  box.hidden = false;
+  clearTimeout(noticeTimer);
+  if (!action) noticeTimer = setTimeout(() => (box.hidden = true), 8000);
+}
+
+// ---------- autosave ----------
+function saveNow() {
+  const result = saveDraft({
+    doc: editor.getJSON(),
+    inputs: readInputs(),
+    pageH1: session.pageH1,
+    htmlLang: session.htmlLang,
+  });
+  const text = {
+    saved: 'Draft saved on this device',
+    'saved-without-images': 'Draft saved. Images weren’t saved (too large).',
+    failed: 'Couldn’t save the draft on this device',
+  };
+  $('#savestate').textContent = text[result];
+}
+
+// ---------- report actions ----------
+async function onCopy() {
+  if (!session.lastAnalysis) return;
+  const text = reportToText(session.lastAnalysis);
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = el('textarea', { class: 'sr-only' });
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  notify('Report copied. Paste it into an email or document.');
+}
+
+function onExport() {
+  if (!session.lastAnalysis) return;
+  const blob = new Blob([JSON.stringify(session.lastAnalysis, null, 2)], {
+    type: 'application/json',
+  });
+  const url = URL.createObjectURL(blob);
+  const slug = (session.lastAnalysis.inputs.keyword || 'report')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const a = el('a', { href: url, download: `seo-report-${slug || 'report'}.json` });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function onClearHistory() {
+  clearKeywordHistory();
+  session.keywordSeen.clear();
+  ui.history = null;
+  notify('Keyword history cleared.');
+  render();
+}
+
+// ---------- source tab ----------
+function showTab(which) {
+  const editorTab = which === 'editor';
+  $('#tab-editor').setAttribute('aria-selected', String(editorTab));
+  $('#tab-source').setAttribute('aria-selected', String(!editorTab));
+  $('#pane-editor').hidden = !editorTab;
+  $('#pane-source').hidden = editorTab;
+  if (!editorTab) $('#source').value = editor.getHTML();
+}
+
+function importSource(raw, { wholePage = false } = {}) {
+  const kind = detectInput(raw);
+  session.pageH1 = [];
+  session.htmlLang = '';
+  let html = '';
+  if (kind.kind === 'html' && kind.fullPage) {
+    const doc = new DOMParser().parseFromString(raw, 'text/html');
+    session.sourceDoc = raw;
+    const head = extractHead(doc);
+    if (!field('title').value && head.title) field('title').value = head.title;
+    if (!field('metaDescription').value && head.metaDescription)
+      field('metaDescription').value = head.metaDescription;
+    if (!field('url').value && head.url) field('url').value = head.url;
+    session.htmlLang = head.htmlLang;
+    const main = wholePage
+      ? { root: doc.body, source: 'whole page', pageH1: [] }
+      : extractMainContent(doc);
+    session.pageH1 = main.pageH1;
+    html = main.root.innerHTML;
+    const from = {
+      article: '<article>',
+      main: '<main>',
+      readability: 'Reader View',
+      body: 'the page body',
+      'whole page': 'the whole page',
+    }[main.source];
+    const words = countWords(main.root.textContent || '');
+    notify(
+      `Analysing ${wholePage ? 'the whole page' : 'main content'}: ${words.toLocaleString('en-US')} words (from ${from}).`,
+      {
+        label: wholePage ? 'Main content only' : 'Analyse whole page',
+        run: () => importSource(raw, { wholePage: !wholePage }),
+      },
+    );
+  } else if (kind.kind === 'html') html = raw;
+  else if (kind.kind === 'markdown') html = markdownToDom(raw, document).innerHTML;
+  else if (kind.kind === 'text') html = plainTextToDom(raw, document).innerHTML;
+  const cleaned = cleanPastedHtml(html);
+  editor.commands.setContent(cleaned.html, { emitUpdate: true });
+  updatePixelBars();
+  showTab('editor');
+  scheduleAnalysis();
+}
+
+// ---------- boot ----------
+const editor = createEditor($('#editor'), {
+  onUpdate: scheduleAnalysis,
+  notify,
+  onTitleCandidate: (text) => {
+    if (hasH1(editor)) return;
+    notify(
+      `Your document has no H1. Make “${text.length > 60 ? text.slice(0, 59) + '…' : text}” your H1?`,
+      {
+        label: 'Make it H1',
+        run: () => makeH1(editor, text),
+      },
+    );
+  },
+  onImageInserted: (pos) => setTimeout(() => popover.open(pos), 50),
+});
+const popover = setupImagePopover(editor, $('.editor-card'));
+const linkPrompt = setupLinkPrompt(editor, $('.editor-card'));
+createToolbar($('#toolbar'), editor, { onLink: () => linkPrompt.open() });
+
+for (const name of FIELDS) {
+  field(name).addEventListener('input', () => {
+    if (name === 'title' || name === 'metaDescription') updatePixelBars();
+    scheduleAnalysis();
+  });
+  field(name).addEventListener('change', scheduleAnalysis);
+}
+
+$('#tab-editor').addEventListener('click', () => showTab('editor'));
+$('#tab-source').addEventListener('click', () => showTab('source'));
+$('#apply-source').addEventListener('click', () => importSource($('#source').value));
+function loadSample() {
+  writeInputs(SAMPLE_INPUTS);
+  session.pageH1 = [];
+  editor.commands.setContent(SAMPLE_DOC, { emitUpdate: true });
+  scheduleAnalysis();
+}
+ui.onLoadSample = loadSample;
+$('#load-sample').addEventListener('click', loadSample);
+$('#start-new').addEventListener('click', () => {
+  editor.commands.clearContent(true);
+  writeInputs(
+    Object.fromEntries(
+      FIELDS.map((f) => [
+        f,
+        f === 'contentType' ? 'blog' : f === 'language' ? 'auto' : f === 'pillar' ? false : '',
+      ]),
+    ),
+  );
+  session.pageH1 = [];
+  session.htmlLang = '';
+  clearDraft();
+  $('#savestate').textContent = '';
+  scheduleAnalysis();
+  editor.commands.focus();
+});
+$('#clear-data').addEventListener('click', () => {
+  clearAllData();
+  session.keywordSeen.clear();
+  notify('Your saved draft, settings and keyword history were removed from this browser.');
+});
+
+const draft = loadDraft();
+if (draft) {
+  writeInputs(draft.inputs);
+  session.pageH1 = draft.pageH1 || [];
+  session.htmlLang = draft.htmlLang || '';
+  editor.commands.setContent(draft.doc, { emitUpdate: false });
+  if (draft.imagesNotSaved)
+    notify('Your draft was restored, but images weren’t saved (too large).');
+  else $('#savestate').textContent = 'Draft restored';
+}
+updatePixelBars();
+runAnalysis();
+
+// For tests and debugging (no content leaves the page).
+window.__seo = {
+  editor,
+  get analysis() {
+    return session.lastAnalysis;
+  },
+  /** True while an edit is waiting for its analysis. */
+  get pending() {
+    return session.pending;
+  },
+};

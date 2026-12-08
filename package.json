@@ -31,6 +31,12 @@
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
+    "@tiptap/extensions": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "flesch": "^2.0.1",
     "stemmer": "^2.0.1",
     "syllable": "^5.0.1"

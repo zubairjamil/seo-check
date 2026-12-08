@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+    />
+    <title>Clipboard capture – paste fixture helper</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      #drop {
+        border: 2px dashed #888;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+      }
+      #drop:focus {
+        outline: 3px solid #4f46e5;
+      }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-all;
+        background: #f4f4f5;
+        padding: 1rem;
+        border-radius: 8px;
+        max-height: 320px;
+        overflow: auto;
+      }
+      section {
+        margin-top: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Clipboard capture</h1>
+    <p>
+      Copy part of a document in Google Docs, Word, Notion, Medium or WordPress, click the box and
+      press Ctrl+V (Cmd+V on a Mac). This page shows every clipboard format exactly as the app
+      received it and lets you save the HTML as a test fixture for
+      <code>tests/fixtures/paste/</code>. Nothing is uploaded.
+    </p>
+    <div id="drop" tabindex="0" role="textbox" aria-label="Paste here">Click here and paste</div>
+    <div id="out"></div>
+    <script>
+      const out = document.getElementById('out');
+      const make = (tag, text) => {
+        const e = document.createElement(tag);
+        if (text !== undefined) e.textContent = text;
+        return e;
+      };
+      function save(name, text, type) {
+        const a = make('a');
+        a.href = URL.createObjectURL(new Blob([text], { type }));
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      document.getElementById('drop').addEventListener('paste', (ev) => {
+        ev.preventDefault();
+        out.replaceChildren();
+        const dt = ev.clipboardData;
+        for (const type of dt.types) {
+          const section = make('section');
+          if (type === 'Files') {
+            section.append(make('h2', 'Files'));
+            for (const f of dt.files)
+              section.append(
+                make(
+                  'p',
+                  `${f.name || '(no name)'} – ${f.type} – ${f.size.toLocaleString()} bytes`,
+                ),
+              );
+          } else {
+            const value = dt.getData(type);
+            section.append(
+              make('h2', `${type} (${value.length.toLocaleString()} characters)`),
+              make('pre', value),
+            );
+            if (type === 'text/html') {
+              const btn = make('button', 'Save as fixture .html');
+              btn.type = 'button';
+              btn.onclick = () => save('captured.html', value, 'text/html');
+              section.append(btn);
+            }
+          }
+          out.append(section);
+        }
+      });
+    </script>
+  </body>
+</html>

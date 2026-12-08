@@ -18,7 +18,7 @@ const img = (src, alt) => ({ type: 'image', attrs: { src, alt } });
 const SHOE_SVG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"><rect width="400" height="200" fill="#eef2ff"/><path d="M60 140c40-10 70-60 110-60 20 0 30 20 60 25s80 5 110 20v25H60z" fill="#4f46e5"/><rect x="60" y="150" width="280" height="12" rx="6" fill="#1e1b4b"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 400 200"><rect width="400" height="200" fill="#eef2ff"/><path d="M60 140c40-10 70-60 110-60 20 0 30 20 60 25s80 5 110 20v25H60z" fill="#4f46e5"/><rect x="60" y="150" width="280" height="12" rx="6" fill="#1e1b4b"/></svg>',
   );
 
 export const SAMPLE_INPUTS = {

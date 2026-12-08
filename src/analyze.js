@@ -34,6 +34,8 @@ export function analyze(doc, rawInputs = {}) {
       keywordUses: ctx.keywordUses,
       keywordDensity: Math.round(ctx.density * 100) / 100,
     },
+    // Text Google might use as the snippet when there's no meta description.
+    snippet: (ctx.text.paragraphs[0]?.text || '').replace(/\s+/g, ' ').trim().slice(0, 320),
     checks,
     groups: groupSummaries(checks),
     scores: scoreAll(checks, { hasKeyword: Boolean(ctx.keyword) }),
