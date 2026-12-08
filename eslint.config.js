@@ -53,7 +53,7 @@ export default [
     },
   },
   {
-    files: ['tests/**/*.js', '*.config.js'],
+    files: ['tests/**/*.js', '*.config.js', 'scripts/**/*.{js,mjs}'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     // Tests feed javascript: links in on purpose to prove they are neutralised.
     rules: { 'no-script-url': 'off' },
