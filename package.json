@@ -28,5 +28,11 @@
     "vite": "^8.4.2",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "flesch": "^2.0.1",
+    "stemmer": "^2.0.1",
+    "syllable": "^5.0.1"
   }
 }

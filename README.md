@@ -22,7 +22,7 @@ documentation: [tests/calibration/google-rules.json](tests/calibration/google-ru
 ## Build status
 
 - [x] Phase 1: setup
-- [ ] Phase 2: text and parsing
+- [x] Phase 2: text and parsing
 - [ ] Phase 3: checks and scoring
 - [ ] Phase 4: interface
 - [ ] Phase 5: polish
