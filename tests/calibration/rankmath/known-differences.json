@@ -1,0 +1,16 @@
+{
+  "_about": "Rank Math tests where we deliberately disagree in some cases. A disagreement on one of these keys is expected and does not fail calibration. Every entry is explained in KNOWN_DIFFERENCES.md.",
+  "keys": {
+    "content-length": "Word-count targets depend on content type; Rank Math uses one scale from 600 to 2,500+ words.",
+    "keyword-density": "We fail only over 3% and warn below 0.5% or above 2.5%; Rank Math gives full marks only at about 1–1.5%.",
+    "keyword-unique": "Rank Math checks the site's database; we can only check this browser's history.",
+    "keyword-in-content": "Our word-form matching accepts plurals and other forms Rank Math may not.",
+    "keyword-in-title": "Our word-form matching accepts plurals and other forms Rank Math may not.",
+    "keyword-in-meta": "Our word-form matching accepts plurals and other forms Rank Math may not.",
+    "keyword-in-subheadings": "Our word-form matching accepts plurals and other forms Rank Math may not.",
+    "title-power-word": "We use our own power-word list, not Rank Math's.",
+    "title-sentiment": "We use our own sentiment word list, not Rank Math's.",
+    "media": "Rank Math also counts images outside the post body (for example the featured image); we analyse the main content only.",
+    "internal-links": "We count links in the main content only; menus, sidebars and footers are excluded."
+  }
+}

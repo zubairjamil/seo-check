@@ -2,6 +2,7 @@ import AnalyzerWorker from './worker.js?worker&inline';
 import './styles.css';
 import { createEditor, makeH1, hasH1 } from './editor/setup.js';
 import { createToolbar } from './editor/toolbar.js';
+import { showHighlights, clearHighlights } from './editor/highlight.js';
 import { setupImagePopover, setupLinkPrompt } from './editor/popovers.js';
 import { cleanPastedHtml } from './editor/pasteClean.js';
 import { renderReport } from './report/render.js';
@@ -48,6 +49,7 @@ const ui = {
   onCopy,
   onExport,
   onClearHistory,
+  onShowWhere,
 };
 const session = {
   keywordSeen: new Map(),
@@ -172,8 +174,29 @@ function render() {
   if (!session.lastAnalysis) return;
   const a = session.lastAnalysis;
   renderReport($('#report'), a, ui);
+  announceScores(a.scores);
   const lang = a.language;
   $('#language-detected').textContent = lang.source === 'override' ? '' : `Detected: ${lang.name}`;
+}
+
+// ---------- screen-reader announcements ----------
+// One live region that is never re-created, updated only once typing pauses,
+// so screen readers hear the new scores without a message per keystroke.
+const BAND_WORDS = { good: 'good', 'needs-work': 'needs work', poor: 'poor' };
+let announceTimer = 0;
+let lastAnnounced = '';
+function announceScores(scores) {
+  const part = (name, s) =>
+    s.gated || s.value === null || s.value === undefined
+      ? `${name} score not shown yet`
+      : `${name} score ${s.value} out of 100, ${BAND_WORDS[s.band] || s.band}`;
+  const text = `${part('SEO', scores.seo)}. ${part('Readability', scores.readability)}.`;
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => {
+    if (text === lastAnnounced) return;
+    lastAnnounced = text;
+    $('#announcer').textContent = text;
+  }, 1500);
 }
 
 // ---------- notices ----------
@@ -262,6 +285,38 @@ function onExport() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------- show me where ----------
+const shown = { id: null, index: 0 };
+function onShowWhere(check) {
+  // Several items can point at the same place (for example two long sentences in
+  // one paragraph): highlight and count each place once.
+  const seen = new Set();
+  const items = (check.items || []).filter((i) => {
+    const key = `${i.from}:${i.to}`;
+    return seen.has(key) ? false : seen.add(key);
+  });
+  if (!items.length) return;
+  // Clicking again moves to the next place.
+  shown.index = shown.id === check.id ? (shown.index + 1) % items.length : 0;
+  shown.id = check.id;
+  showTab('editor');
+  const count = showHighlights(editor, items, shown.index);
+  if (!count) {
+    notify('That place has changed since the last check. Edit a little and try again.');
+    return;
+  }
+  const where = items[shown.index].label ? ` (${items[shown.index].label})` : '';
+  const message =
+    items.length > 1
+      ? `“${check.label}”: place ${shown.index + 1} of ${items.length}${where}. Click “Show me where” again for the next one.`
+      : `“${check.label}”: highlighted in the editor${where}.`;
+  notify(message, { label: 'Clear highlights', run: hideHighlights });
+}
+function hideHighlights() {
+  clearHighlights(editor);
+  shown.id = null;
 }
 
 function onClearHistory() {

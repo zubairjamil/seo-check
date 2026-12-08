@@ -16,12 +16,117 @@ const pluralizeUmdFix = {
   },
 };
 
+// The tool's own SEO (SPEC 10). Absolute URLs need the live address, so set
+// SITE_URL when building for the web, e.g. SITE_URL=https://example.com/ npm run build.
+// Without it, the offline build gets the parts that need no address.
+const TITLE = 'Free SEO Checker – Rank Math-Style Content Analysis';
+const DESCRIPTION =
+  'Free SEO checker: paste your article to get SEO and readability scores and the top fixes, based on Google’s guidelines. Runs in your browser.';
+
+function seoHead() {
+  const raw = process.env.SITE_URL?.trim();
+  const site = raw ? new URL(raw).href.replace(/\/?$/, '/') : null;
+  const tag = (name, attrs) => ({ tag: name, attrs, injectTo: 'head' });
+  const app = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Free SEO Checker',
+    description: DESCRIPTION,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    ...(site && { url: site, image: `${site}og-image.jpg` }),
+  };
+  const crumbs = site && {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Free SEO Checker', item: site }],
+  };
+  // JSON in a <script type="application/ld+json"> must not contain "</".
+  const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+  return {
+    name: 'seo-head',
+    transformIndexHtml() {
+      const tags = [
+        tag('meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }),
+        tag('meta', { property: 'og:type', content: 'website' }),
+        tag('meta', { property: 'og:site_name', content: 'Free SEO Checker' }),
+        tag('meta', { property: 'og:title', content: TITLE }),
+        tag('meta', { property: 'og:description', content: DESCRIPTION }),
+        tag('meta', { name: 'twitter:card', content: 'summary_large_image' }),
+        {
+          tag: 'script',
+          attrs: { type: 'application/ld+json' },
+          children: json(app),
+          injectTo: 'head',
+        },
+      ];
+      if (site)
+        tags.push(
+          tag('link', { rel: 'canonical', href: site }),
+          tag('meta', { property: 'og:url', content: site }),
+          tag('meta', { property: 'og:image', content: `${site}og-image.jpg` }),
+          tag('meta', { property: 'og:image:width', content: '1200' }),
+          tag('meta', { property: 'og:image:height', content: '630' }),
+          tag('meta', {
+            property: 'og:image:alt',
+            content: 'Free SEO Checker with SEO and readability scores',
+          }),
+          tag('meta', { name: 'twitter:image', content: `${site}og-image.jpg` }),
+          {
+            tag: 'script',
+            attrs: { type: 'application/ld+json' },
+            children: json(crumbs),
+            injectTo: 'head',
+          },
+        );
+      return tags;
+    },
+    generateBundle() {
+      const robots = [
+        'User-agent: *',
+        'Allow: /',
+        ...(site ? ['', `Sitemap: ${site}sitemap.xml`] : []),
+      ];
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') + '\n' });
+      if (site)
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sitemap.xml',
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n</urlset>\n`,
+        });
+    },
+  };
+}
+
+// The single-file plugin inlines the whole app script into <head>, so the browser
+// would have to download all of it before drawing any text. Moving it to the end
+// of <body> lets the page render first (module scripts run after parsing anyway).
+const scriptToBodyEnd = {
+  name: 'script-to-body-end',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    const html = bundle['index.html'];
+    if (!html || typeof html.source !== 'string') return;
+    const src = html.source;
+    const start = src.indexOf('<script type="module"');
+    const end = start === -1 ? -1 : src.indexOf('</script>', start) + '</script>'.length;
+    const head = src.indexOf('</head>');
+    if (start === -1 || start > head) return;
+    const script = src.slice(start, end);
+    const rest = src.slice(0, start) + src.slice(end);
+    html.source = rest.replace('</body>', `${script}\n</body>`);
+  },
+};
+
 // One self-contained dist/index.html that works offline by double-click.
 // The worker is imported with `?worker&inline`, so it is bundled into the page
 // and started from a blob: URL (file:// pages cannot load worker files).
 export default defineConfig({
   base: './',
-  plugins: [pluralizeUmdFix, viteSingleFile()],
+  plugins: [pluralizeUmdFix, seoHead(), viteSingleFile(), scriptToBodyEnd],
   build: {
     target: 'es2022',
     assetsInlineLimit: 100_000_000,

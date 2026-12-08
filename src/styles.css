@@ -624,11 +624,6 @@ textarea {
 .ProseMirror-selectednode.ed-video {
   outline: 3px solid var(--accent);
 }
-.show-where {
-  background: color-mix(in srgb, var(--ring-warn) 30%, transparent);
-  border-radius: 4px;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring-warn) 60%, transparent);
-}
 .source {
   width: 100%;
   min-height: 420px;
@@ -1084,8 +1079,8 @@ textarea {
 .check--bad .check__icon {
   background: var(--ring-bad);
 }
-.check--skip {
-  opacity: 0.75;
+.check--skip .check__icon {
+  background: var(--muted);
 }
 .check__top {
   display: flex;
@@ -1227,4 +1222,98 @@ textarea {
   .card {
     padding: 16px;
   }
+}
+
+/* Show me where (decorations only; the document is never changed) */
+.ed-content .seo-hl {
+  background: color-mix(in srgb, var(--ring-warn) 22%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring-warn) 55%, transparent);
+  border-radius: 4px;
+}
+.ed-content .seo-hl--current {
+  box-shadow: 0 0 0 3px var(--ring-warn);
+  animation: seo-hl-pulse 1.2s ease-out 1;
+}
+.ed-content p.seo-hl,
+.ed-content h1.seo-hl,
+.ed-content h2.seo-hl,
+.ed-content h3.seo-hl,
+.ed-content h4.seo-hl,
+.ed-content li.seo-hl,
+.ed-content blockquote.seo-hl,
+.ed-content table.seo-hl {
+  position: relative;
+  padding: 2px 6px;
+  margin-inline: -6px;
+}
+.ed-content .seo-hl--current[data-hl-label]:not([data-hl-label=''])::after {
+  content: attr(data-hl-label);
+  position: absolute;
+  right: 6px;
+  top: -0.9em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.6;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--ring-warn);
+  color: #1f1300;
+  pointer-events: none;
+  user-select: none;
+}
+@keyframes seo-hl-pulse {
+  from {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--ring-warn) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-content .seo-hl--current {
+    animation: none;
+  }
+}
+
+/* Help content below the tool (SPEC 10) */
+.help {
+  max-width: 820px;
+  margin-top: 56px;
+  margin-bottom: 56px;
+  line-height: 1.7;
+  font-size: 1.02rem;
+}
+.help h2 {
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 2.2em 0 0.6em;
+}
+.help h2:first-child {
+  margin-top: 0;
+}
+.help p,
+.help ol,
+.help ul,
+.help dl {
+  margin: 0 0 1em;
+}
+.help li {
+  margin-bottom: 0.5em;
+}
+.help dt {
+  font-weight: 700;
+  margin-top: 1em;
+}
+.help dd {
+  margin: 0.2em 0 0;
+  color: var(--muted);
+}
+.help h3 {
+  font-size: 1.08rem;
+  margin: 1.4em 0 0.3em;
+}
+.help__figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.4em 0 1.4em;
+  border-radius: 16px;
 }

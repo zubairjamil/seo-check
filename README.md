@@ -19,6 +19,37 @@ documentation: [tests/calibration/google-rules.json](tests/calibration/google-ru
 | `npm run test:calibration` | Checks the rule engine against Google's documented rules                          |
 | `npm run lint`             | ESLint, including the security bans (no innerHTML, eval, document.write…)         |
 
+## Run it locally
+
+```bash
+npm install
+npm run dev        # http://localhost:5173, reloads as you edit
+npm run build      # dist/index.html: double-click it, works offline
+```
+
+## Deploy (free) to Cloudflare Pages
+
+1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, and
+   pick this repository.
+2. Build command `npm run build`, output directory `dist`.
+3. Add an environment variable **`SITE_URL`** with the live address, for example
+   `https://seo-checker.example.com/`. With it the build adds the canonical
+   link, Open Graph URL and image, breadcrumb data and `sitemap.xml`. Without
+   it, those parts are left out (the offline file doesn't need them).
+4. Add your custom domain, then submit `https://your-domain/sitemap.xml` in
+   Google Search Console.
+
+Netlify works the same way (build `npm run build`, publish `dist`, same
+`SITE_URL` variable).
+
+## Calibration
+
+- `tests/calibration/google-rules.json`: each rule quoted from Google's
+  documentation, with the result the checks must give.
+- `tests/calibration/rankmath/`: real posts compared with Rank Math. See its
+  [README](tests/calibration/rankmath/README.md) for how to record a post, and
+  [KNOWN_DIFFERENCES.md](KNOWN_DIFFERENCES.md) for where we disagree on purpose.
+
 ## Sample report
 
 `node scripts/sample-report.mjs` prints the full report for the built-in sample
@@ -49,4 +80,4 @@ The UI never needs to change: it renders whatever the registry returns.
 - [x] Phase 2: text and parsing
 - [x] Phase 3: checks and scoring
 - [x] Phase 4: interface
-- [ ] Phase 5: polish
+- [x] Phase 5: polish (v1.0 complete)

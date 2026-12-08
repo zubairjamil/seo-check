@@ -8,7 +8,9 @@ const load = (name) => readFileSync(`${dir}/${name}`, 'utf8');
 const parse = (html) => new DOMParser().parseFromString(html, 'text/html').body;
 const texts = (root, sel) => [...root.querySelectorAll(sel)].map((e) => e.textContent);
 
-const fixtures = readdirSync(dir).filter((f) => f.endsWith('.expected.json')).map((f) => f.replace('.expected.json', ''));
+const fixtures = readdirSync(dir)
+  .filter((f) => f.endsWith('.expected.json'))
+  .map((f) => f.replace('.expected.json', ''));
 
 describe('paste fixtures (cleaned HTML)', () => {
   for (const name of fixtures) {
@@ -27,13 +29,28 @@ describe('paste fixtures (cleaned HTML)', () => {
       expect(root.querySelectorAll('[style], [class]')).toHaveLength(0);
       expect(texts(root, 'strong, b')).toEqual(exp.boldTexts);
       if (exp.italicTexts) expect(texts(root, 'em, i')).toEqual(exp.italicTexts);
-      if (exp.hrefs) expect([...root.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'))).toEqual(exp.hrefs);
+      if (exp.hrefs)
+        expect([...root.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'))).toEqual(
+          exp.hrefs,
+        );
       if ('titleCandidate' in exp) expect(out.titleCandidate).toBe(exp.titleCandidate);
-      if (exp.listTexts) expect(texts(root, 'li').map((t) => t.replace(/\s+/g, ' ').trim().split(/(?=In the)/)[0].trim())).toEqual(expect.arrayContaining(exp.listTexts));
-      if (exp.orderedLists !== undefined) expect(root.querySelectorAll('ol')).toHaveLength(exp.orderedLists);
-      if (exp.videos !== undefined) expect(root.querySelectorAll('[data-video-embed]')).toHaveLength(exp.videos);
+      if (exp.listTexts)
+        expect(
+          texts(root, 'li').map((t) =>
+            t
+              .replace(/\s+/g, ' ')
+              .trim()
+              .split(/(?=In the)/)[0]
+              .trim(),
+          ),
+        ).toEqual(expect.arrayContaining(exp.listTexts));
+      if (exp.orderedLists !== undefined)
+        expect(root.querySelectorAll('ol')).toHaveLength(exp.orderedLists);
+      if (exp.videos !== undefined)
+        expect(root.querySelectorAll('[data-video-embed]')).toHaveLength(exp.videos);
       if (exp.tables !== undefined) expect(root.querySelectorAll('table')).toHaveLength(exp.tables);
-      if (exp.toc !== undefined) expect(root.querySelectorAll('[data-toc]').length).toBeGreaterThanOrEqual(exp.toc);
+      if (exp.toc !== undefined)
+        expect(root.querySelectorAll('[data-toc]').length).toBeGreaterThanOrEqual(exp.toc);
     });
   }
 });
@@ -63,10 +80,14 @@ describe('cleanPastedHtml details', () => {
     expect(cleanPastedHtml(big).droppedImages).toBe(1);
   });
   it('MsoTitle paragraphs are title candidates; existing H1 means none', () => {
-    expect(cleanPastedHtml('<p class="MsoTitle">My Title</p><p>x</p>').titleCandidate).toBe('My Title');
+    expect(cleanPastedHtml('<p class="MsoTitle">My Title</p><p>x</p>').titleCandidate).toBe(
+      'My Title',
+    );
     expect(cleanPastedHtml('<h1>A</h1><p style="font-size:30pt">B</p>').titleCandidate).toBeNull();
     expect(cleanPastedHtml('<p style="font-size:12px">Small</p>').titleCandidate).toBeNull();
-    expect(cleanPastedHtml('<p><span style="font-size:28px">Big px</span></p>').titleCandidate).toBe('Big px');
+    expect(
+      cleanPastedHtml('<p><span style="font-size:28px">Big px</span></p>').titleCandidate,
+    ).toBe('Big px');
     expect(cleanPastedHtml('<h2>Heading first</h2>').titleCandidate).toBeNull();
     expect(cleanPastedHtml('').titleCandidate).toBeNull();
   });
@@ -74,10 +95,18 @@ describe('cleanPastedHtml details', () => {
     expect(detectSource(load('notion.html'), parse(''))).toBe('notion');
     expect(detectSource(load('medium.html'), parse(''))).toBe('medium');
     expect(detectSource('<p>x</p>', parse('<p>x</p>').ownerDocument)).toBe('web');
-    expect(detectSource(load('wordpress.html'), new DOMParser().parseFromString(load('wordpress.html'), 'text/html'))).toBe('wordpress');
+    expect(
+      detectSource(
+        load('wordpress.html'),
+        new DOMParser().parseFromString(load('wordpress.html'), 'text/html'),
+      ),
+    ).toBe('wordpress');
   });
   it('keeps <video> as a video card and drops other iframes', () => {
-    const root = parse(cleanPastedHtml('<video src="a.mp4"></video><iframe src="https://ads.example"></iframe>').html);
+    const root = parse(
+      cleanPastedHtml('<video src="a.mp4"></video><iframe src="https://ads.example"></iframe>')
+        .html,
+    );
     expect(root.querySelector('[data-video-embed]').getAttribute('data-provider')).toBe('video');
     expect(root.querySelector('iframe')).toBeNull();
   });

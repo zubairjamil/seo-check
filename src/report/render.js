@@ -92,7 +92,7 @@ function scoresBlock(a) {
   const n = a.scores.a11y.issues;
   return el(
     'div',
-    { class: 'scores', 'aria-live': 'polite' },
+    { class: 'scores' },
     scoreRing('SEO', a.scores.seo),
     scoreRing('Readability', a.scores.readability),
     el(

@@ -3,6 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import { ImageX, VideoEmbed, TocBlock, HeadingIds } from './extensions.js';
+import { Highlights } from './highlight.js';
 import { cleanPastedHtml } from './pasteClean.js';
 import { detectInput } from '../parse/detect.js';
 import { markdownToDom } from '../parse/markdown.js';
@@ -68,6 +69,7 @@ export function createEditor(element, hooks) {
       VideoEmbed,
       TocBlock,
       HeadingIds,
+      Highlights,
       Placeholder.configure({ placeholder: 'Paste your article here, or start writing…' }),
     ],
     editorProps: {

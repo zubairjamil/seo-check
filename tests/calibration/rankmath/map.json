@@ -1,0 +1,71 @@
+{
+  "_about": "Each Rank Math content-analysis test, by a stable key, with the label it shows in the Rank Math sidebar (so you can find it when recording) and our matching check id. 'ours: null' means there is no fair comparison; see KNOWN_DIFFERENCES.md.",
+  "tests": {
+    "keyword-in-title": { "rankMath": "Add Focus Keyword to the SEO title", "ours": "kw-in-title" },
+    "keyword-in-meta": {
+      "rankMath": "Add Focus Keyword to your SEO Meta Description",
+      "ours": "kw-in-meta"
+    },
+    "keyword-in-url": { "rankMath": "Use Focus Keyword in the URL", "ours": "kw-in-url" },
+    "keyword-at-start": {
+      "rankMath": "Use Focus Keyword at the beginning of your content",
+      "ours": "kw-first-10"
+    },
+    "keyword-in-content": {
+      "rankMath": "Use Focus Keyword in the content",
+      "ours": "kw-in-content"
+    },
+    "content-length": { "rankMath": "Content is … words long", "ours": "content-length" },
+    "keyword-in-subheadings": {
+      "rankMath": "Use Focus Keyword in subheading(s) like H2, H3, H4, etc.",
+      "ours": "kw-in-subheadings"
+    },
+    "keyword-in-image-alt": {
+      "rankMath": "Add an image with your Focus Keyword as alt text",
+      "ours": "kw-in-alt"
+    },
+    "keyword-density": { "rankMath": "Keyword Density is …", "ours": "kw-density" },
+    "url-length": { "rankMath": "URL is … characters long", "ours": "url-length" },
+    "external-links": { "rankMath": "Link out to external resources", "ours": "external-links" },
+    "dofollow-links": {
+      "rankMath": "Add DoFollow links pointing to external resources",
+      "ours": "dofollow-external"
+    },
+    "internal-links": {
+      "rankMath": "Add internal links in your content",
+      "ours": "internal-links"
+    },
+    "keyword-unique": {
+      "rankMath": "Set a Focus Keyword for this content (not used before)",
+      "ours": null
+    },
+    "keyword-near-title-start": {
+      "rankMath": "Use the Focus Keyword near the beginning of SEO title",
+      "ours": "kw-title-start"
+    },
+    "title-sentiment": {
+      "rankMath": "Your title doesn't contain a positive or negative sentiment word",
+      "ours": "title-sentiment"
+    },
+    "title-power-word": {
+      "rankMath": "Your title doesn't contain a power word",
+      "ours": "power-word"
+    },
+    "title-number": {
+      "rankMath": "Your SEO title doesn't contain a number",
+      "ours": "number-in-title"
+    },
+    "table-of-contents": {
+      "rankMath": "You should use a Table of Contents to break down your text",
+      "ours": "toc"
+    },
+    "short-paragraphs": {
+      "rankMath": "Add short and concise paragraphs for better readability and UX",
+      "ours": "short-paragraphs"
+    },
+    "media": {
+      "rankMath": "Add a few images and/or videos to make your content appealing",
+      "ours": "media"
+    }
+  }
+}

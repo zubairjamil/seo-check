@@ -64,6 +64,10 @@ export const ImageX = Image.extend({
         };
         if (/^file:/i.test(src))
           wrap.appendChild(placeholder('Image from Word: re-insert to preview'));
+        else if (!/^(https?:|data:image\/|blob:)/i.test(src.trim()))
+          // A relative or unknown address: don't load it (it could point anywhere
+          // on this site). It still counts as an image in the checks.
+          wrap.appendChild(placeholder('Image address is incomplete, so it isn’t shown'));
         else {
           const img = document.createElement('img');
           img.src = src;

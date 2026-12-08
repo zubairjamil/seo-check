@@ -70,7 +70,7 @@ export function createToolbar(container, editor, { onLink }) {
       type: 'button',
       class: `tb-btn ${b.cls || ''}`,
       title: b.title,
-      'aria-label': b.title,
+      'aria-label': spokenName(b),
       'aria-pressed': b.active ? 'false' : null,
       onmousedown: (e) => e.preventDefault(),
       onclick: () => (b.run ? b.run(editor.chain().focus()).run() : onLink()),
@@ -86,4 +86,12 @@ export function createToolbar(container, editor, { onLink }) {
   editor.on('selectionUpdate', refresh);
   editor.on('transaction', refresh);
   refresh();
+}
+
+// Spoken names start with the visible text (WCAG 2.5.3 Label in Name), so voice
+// users can say "click H1". Symbols (•, ↶) just use the description.
+function spokenName({ label, title }) {
+  if (!/^[A-Za-z0-9]+\.?$/.test(label)) return title;
+  if (title.toLowerCase().startsWith(label.toLowerCase())) return title;
+  return label.endsWith('.') ? `${label} ${title}` : `${label}, ${title}`;
 }

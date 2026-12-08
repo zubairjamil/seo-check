@@ -7,10 +7,10 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Free SEO Checker – Rank Math-Style Content Analysis for Any Site</title>
+    <title>Free SEO Checker – Rank Math-Style Content Analysis</title>
     <meta
       name="description"
-      content="Paste your article and get an SEO score, a readability score and a ranked list of fixes, checked against Google’s guidelines. Free, private: your content never leaves your browser."
+      content="Free SEO checker: paste your article to get SEO and readability scores and the top fixes, based on Google’s guidelines. Runs in your browser."
     />
     <meta name="theme-color" content="#4f46e5" />
     <link
@@ -64,7 +64,7 @@
 
     <main id="top">
       <section class="hero wrap">
-        <h1>Free SEO Content Checker</h1>
+        <h1>Free SEO Checker for Your Content</h1>
         <p class="hero__lead">
           Paste your article from Google Docs, Word or your website. Get an SEO score, a readability
           score and the fixes that matter most, checked against Google’s own guidelines.
@@ -260,11 +260,203 @@
         </div>
 
         <aside class="app__right" aria-label="SEO report">
+          <p id="announcer" class="sr-only" role="status" aria-live="polite"></p>
           <div id="report" class="report" tabindex="-1">
             <p class="report__loading">Loading the analysis engine…</p>
           </div>
         </aside>
       </div>
+
+      <article class="help wrap" id="help" aria-labelledby="help-h">
+        <h2 id="help-h">How do I use this free SEO checker?</h2>
+        <p>
+          This free SEO checker reviews one article at a time, much like an SEO plugin does inside
+          WordPress. You get an SEO score, a readability score and a short list of fixes. There is
+          no account, no plugin to install and no need for a live website, so you can check a draft
+          before you publish it.
+        </p>
+        <img
+          class="help__figure"
+          src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 200%22 font-family=%22Inter,Arial,sans-serif%22%3E %3Crect width=%22800%22 height=%22200%22 rx=%2220%22 fill=%22#eef0ff%22/%3E %3Cg font-size=%2217%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22#1e1b4b%22%3E %3Cg transform=%22translate(110 100)%22%3E%3Ccircle r=%2244%22 fill=%22#4f46e5%22/%3E%3Ctext y=%227%22 fill=%22#fff%22 font-size=%2226%22%3E1%3C/text%3E%3Ctext y=%2276%22%3EPaste%3C/text%3E%3C/g%3E %3Cg transform=%22translate(303 100)%22%3E%3Ccircle r=%2244%22 fill=%22#6366f1%22/%3E%3Ctext y=%227%22 fill=%22#fff%22 font-size=%2226%22%3E2%3C/text%3E%3Ctext y=%2276%22%3EAdd keyword%3C/text%3E%3C/g%3E %3Cg transform=%22translate(497 100)%22%3E%3Ccircle r=%2244%22 fill=%22#f59e0b%22/%3E%3Ctext y=%227%22 fill=%22#fff%22 font-size=%2226%22%3E3%3C/text%3E%3Ctext y=%2276%22%3EFix first 5%3C/text%3E%3C/g%3E %3Cg transform=%22translate(690 100)%22%3E%3Ccircle r=%2244%22 fill=%22#16a34a%22/%3E%3Ctext y=%227%22 fill=%22#fff%22 font-size=%2226%22%3E4%3C/text%3E%3Ctext y=%2276%22%3EGo green%3C/text%3E%3C/g%3E %3C/g%3E %3Cg stroke=%22#a5b4fc%22 stroke-width=%225%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M170 100h70M363 100h70M557 100h70%22/%3E%3C/g%3E %3C/svg%3E"
+          alt="Four steps to use the SEO checker: paste your content, add a focus keyword, fix the first five issues, and watch both scores turn green"
+          width="800"
+          height="200"
+        />
+        <ol>
+          <li>
+            <strong>Paste your content</strong> into the editor. Copy it from Google Docs, Word,
+            Notion, Medium or your website. The editor keeps headings, lists, links, tables and
+            images, so it sees the same structure your readers will.
+          </li>
+          <li>
+            <strong>Enter your focus keyword.</strong> This is the search phrase you want the page
+            to rank for. The SEO score appears as soon as you add one.
+          </li>
+          <li>
+            <strong>Add the SEO title, meta description and URL.</strong> The bar under each field
+            shows how much of it fits in Google’s results. It measures pixels, not characters.
+          </li>
+          <li>
+            <strong>Work through “Fix these first”.</strong> It lists the five changes that add the
+            most points. Click <em>Show me where</em> on a check to highlight the exact paragraph,
+            link or image.
+          </li>
+        </ol>
+        <p>
+          Both scores update within a second of each edit. Keep fixing until they turn green. The
+          SEO checker also saves your draft in this browser, so a closed tab doesn’t lose your work.
+          You can also paste Markdown, or a full page’s HTML in the <em>HTML source</em> tab.
+        </p>
+
+        <h2>What do the SEO and Readability scores mean?</h2>
+        <p>
+          Both scores run from 0 to 100. A score of 81 or more is good. A score from 51 to 80 needs
+          work, and 50 or less is poor.
+        </p>
+        <img
+          class="help__figure"
+          src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 170%22 font-family=%22Inter,Arial,sans-serif%22%3E %3Crect width=%22800%22 height=%22170%22 rx=%2220%22 fill=%22#f8fafc%22/%3E %3Crect x=%2240%22 y=%2250%22 width=%22360%22 height=%2244%22 rx=%2210%22 fill=%22#fee2e2%22/%3E%3Crect x=%22400%22 y=%2250%22 width=%22216%22 height=%2244%22 fill=%22#fef3c7%22/%3E%3Crect x=%22616%22 y=%2250%22 width=%22144%22 height=%2244%22 rx=%2210%22 fill=%22#dcfce7%22/%3E %3Crect x=%22400%22 y=%2250%22 width=%2210%22 height=%2244%22 fill=%22#fef3c7%22/%3E%3Crect x=%22606%22 y=%2250%22 width=%2210%22 height=%2244%22 fill=%22#fef3c7%22/%3E %3Cg font-size=%2218%22 font-weight=%22700%22 text-anchor=%22middle%22%3E%3Ctext x=%22220%22 y=%2279%22 fill=%22#991b1b%22%3EPoor %C2%B7 0%E2%80%9350%3C/text%3E%3Ctext x=%22508%22 y=%2279%22 fill=%22#92400e%22%3ENeeds work %C2%B7 51%E2%80%9380%3C/text%3E%3Ctext x=%22688%22 y=%2279%22 fill=%22#166534%22%3EGood %C2%B7 81%2B%3C/text%3E%3C/g%3E %3Cg font-size=%2215%22 fill=%22#475569%22%3E%3Ctext x=%2240%22 y=%22128%22%3EA failed critical check caps the SEO score at 50.%3C/text%3E%3Ctext x=%2240%22 y=%22152%22%3EPass = full points %C2%B7 Warning = half %C2%B7 Fail = none %C2%B7 Not applicable = left out%3C/text%3E%3C/g%3E %3C/svg%3E"
+          alt="Score bands: 0 to 50 is poor, 51 to 80 needs work, 81 and above is good; a failed critical check caps the SEO score at 50"
+          width="800"
+          height="170"
+        />
+        <p>
+          Each check has a weight. Critical checks count most, then important ones, then recommended
+          ones. Tips count very little. A passed check earns its full weight and a warning earns
+          half. A failed check earns nothing.
+        </p>
+        <p>
+          Some checks don’t apply to every page. A table check means nothing if you have no table.
+          The checker leaves those out, so they never count against you.
+        </p>
+        <p>
+          One rule keeps the SEO score honest. If a critical check fails, the score stops at 50,
+          however good the rest is. For example, a focus keyword missing from the title matters more
+          than a dozen small wins.
+        </p>
+        <p>
+          The SEO score covers the keyword, title, meta description, URL, headings and links. The
+          Readability score covers how easy the text is to read and scan. Accessibility checks
+          appear as tips and don’t change either score.
+        </p>
+
+        <h2>What does each group of checks look at?</h2>
+        <p>The report sorts its checks into seven groups.</p>
+        <h3>Basic SEO</h3>
+        <p>
+          These checks find your focus keyword in the SEO title, the meta description, the URL and
+          the opening of the text. They also look for exactly one H1 and enough words for the
+          content type. A product page needs far fewer words than a pillar guide.
+        </p>
+        <h3>Additional</h3>
+        <p>
+          This group checks the keyword in subheadings and image alt text, keyword density and URL
+          length. It also looks for links to your own pages and to trusted sources. Finally, it
+          tells you if you have used the same keyword before.
+        </p>
+        <h3>Title readability</h3>
+        <p>
+          Here the checker measures whether your title and description fit in search results. It
+          also checks that the title starts with the keyword and has no outdated year. Click tips,
+          such as a number in the title, are marked as tips because they don’t affect rankings.
+        </p>
+        <h3>Content readability</h3>
+        <p>
+          These checks cover paragraph and sentence length, passive voice, transition words and the
+          Flesch reading-ease score. They also look for subheadings, images, lists and a table of
+          contents in long articles.
+        </p>
+        <h3>Links and media</h3>
+        <p>
+          This group flags vague link text such as “click here” and links without a real address. It
+          also finds images without alt text and camera-style file names like IMG_1234.jpg.
+        </p>
+        <h3>Answer readiness</h3>
+        <p>
+          These checks look for a short, direct answer near the top. They also suggest subheadings
+          phrased as the questions people search for.
+        </p>
+        <h3>Accessibility</h3>
+        <p>
+          The last group finds skipped heading levels, empty headings and tables without a header
+          row. Fixing them helps people who use screen readers.
+        </p>
+
+        <h2>Why does this tool sometimes disagree with Rank Math or Yoast?</h2>
+        <p>
+          SEO plugins follow their own rules, and some of those rules aren’t in Google’s
+          documentation. So every check here shows a badge with the source of its rule:
+        </p>
+        <ul>
+          <li>
+            <strong>Google</strong> means the rule comes from Google Search Central or Lighthouse.
+            These checks matter most.
+          </li>
+          <li>
+            <strong>Best practice</strong> means common SEO or writing advice that Google doesn’t
+            state directly, such as short paragraphs.
+          </li>
+          <li>
+            <strong>CTR tip</strong> means an idea that may earn more clicks but doesn’t affect
+            rankings.
+          </li>
+        </ul>
+        <p>
+          Some differences are on purpose. Google has no ideal keyword density, so this tool only
+          flags a keyword that is rare or clearly overused. Google has
+          <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+            >no preferred word count</a
+          >
+          either, so the target depends on the content type. Google also
+          <a href="https://developers.google.com/search/docs/appearance/title-link"
+            >shortens long titles</a
+          >
+          by width, so the checker measures pixels. Each check’s <em>Why it matters</em> link opens
+          its source.
+        </p>
+
+        <h2>Is my content private?</h2>
+        <p>
+          Yes. The whole analysis runs in your browser, on your own device. Your text, keyword and
+          settings never leave it, and you don’t need an account.
+        </p>
+        <p>
+          The checker keeps your draft and recent keywords in this browser only. The
+          <em>Clear my data</em> button at the bottom removes them. Images in your article load from
+          wherever they are hosted, just as they would on your site.
+        </p>
+
+        <h2>Which languages does the SEO checker support?</h2>
+        <p>
+          The keyword, title, URL, link and image checks work in any language. The checker detects
+          your language, or you can choose it under <em>More options</em>.
+        </p>
+        <p>
+          However, the readability formula, transition words and passive-voice rules are built for
+          English. In other languages the checker skips those checks instead of failing them, so
+          they never lower your score.
+        </p>
+
+        <h2>Does a high score guarantee better rankings?</h2>
+        <p>
+          No tool can promise rankings. A good score means your page follows on-page SEO and
+          readability practices, which removes common problems.
+        </p>
+        <p>
+          Rankings also depend on helpful, original content, your first-hand experience and links
+          from other sites. Google explains this in its
+          <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+            >SEO starter guide</a
+          >. Use this SEO checker for the basics, then spend your time on what only you can add.
+        </p>
+
+        <h2>Can I share the report with a client?</h2>
+        <p>
+          Yes. <em>Copy report</em> gives you a plain-text summary for an email or document.
+          <em>Export JSON</em> saves every check and score as a file. The page also works offline:
+          save it, then open it again without an internet connection.
+        </p>
+      </article>
     </main>
 
     <footer class="site-footer">
