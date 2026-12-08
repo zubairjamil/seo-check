@@ -18,175 +18,309 @@
       "source": "starter",
       "quote": "The length of the content alone doesn't matter for ranking purposes (there's no magical word count target, minimum or maximum, though you probably want to have at least one word).",
       "applies": ["content-length"],
-      "constraint": "advisory-only: content-length may never be tier critical or important"
+      "constraint": "advisory-only: content-length may never be tier critical or important",
+      "expect": {
+        "content-length": {
+          "tierAtMost": "recommended"
+        }
+      }
     },
     {
       "id": "word-count-helpful",
       "source": "helpful",
       "quote": "Are you writing to a particular word count because you've heard or read that Google has a preferred word count? (No, we don't.)",
       "applies": ["content-length"],
-      "constraint": "message must say Google has no fixed word count"
+      "constraint": "message must say Google has no fixed word count",
+      "expect": {
+        "content-length": {
+          "adviceMentions": "no preferred word count"
+        }
+      }
     },
     {
       "id": "heading-order",
       "source": "starter",
       "quote": "from Google Search perspective, it doesn't matter if you're using them out of order",
       "applies": ["heading-order"],
-      "constraint": "not scored; accessibility counter only"
+      "constraint": "not scored; accessibility counter only",
+      "expect": {
+        "heading-order": {
+          "scored": false
+        }
+      }
     },
     {
       "id": "heading-count",
       "source": "starter",
       "quote": "There's also no magical, ideal amount of headings a given page should have.",
       "applies": ["subheading-distribution"],
-      "constraint": "evidence must be best-practice, not google"
+      "constraint": "evidence must be best-practice, not google",
+      "expect": {
+        "subheading-distribution": {
+          "evidence": "best-practice"
+        }
+      }
     },
     {
       "id": "meta-keywords",
       "source": "starter",
       "quote": "Google Search doesn't use the keywords meta tag.",
       "applies": ["meta-keywords"],
-      "constraint": "v1.1; warn that the tag is ignored, never reward it"
+      "constraint": "v1.1; warn that the tag is ignored, never reward it",
+      "expect": {
+        "deferred": "v1.1"
+      }
     },
     {
       "id": "keyword-stuffing",
       "source": "starter",
       "quote": "Excessively repeating the same words over and over (even in variations) is tiring for users, and keyword stuffing is against Google's spam policies.",
       "applies": ["kw-density"],
-      "constraint": "only over-use (stuffing) may be bad with google evidence; low density is never bad"
+      "constraint": "only over-use (stuffing) may be bad with google evidence; low density is never bad",
+      "expect": {
+        "kw-density": {
+          "neverBadWhenLow": true
+        }
+      }
     },
     {
       "id": "keyword-in-url",
       "source": "starter",
       "quote": "the keywords in the name of the domain (or URL path) alone have hardly any effect beyond appearing in breadcrumbs",
       "applies": ["kw-in-url"],
-      "constraint": "evidence best-practice; tier lowered from important to recommended"
+      "constraint": "evidence best-practice; tier lowered from important to recommended",
+      "expect": {
+        "kw-in-url": {
+          "tierAtMost": "recommended",
+          "evidence": "best-practice"
+        }
+      }
     },
     {
       "id": "title-present",
       "source": "title",
       "quote": "Make sure every page on your site has a title specified in the <title> element.",
       "applies": ["title-present"],
-      "constraint": "google evidence, critical"
+      "constraint": "google evidence, critical",
+      "expect": {
+        "title-present": {
+          "tier": "critical",
+          "evidence": "google"
+        }
+      }
     },
     {
       "id": "title-length",
       "source": "title",
       "quote": "While there's no limit on how long a <title> element can be, the title link is truncated in Google Search results as needed, typically to fit the device width.",
       "applies": ["title-width"],
-      "constraint": "pixel width, warn only, never bad"
+      "constraint": "pixel width, warn only, never bad",
+      "expect": {
+        "title-width": {
+          "neverBad": true,
+          "evidence": "google"
+        }
+      }
     },
     {
       "id": "title-stuffing",
       "source": "title",
       "quote": "there's no reason to have the same words or phrases appear multiple times",
       "applies": ["title-kw-repeat"],
-      "constraint": "new check: warn when the focus keyword appears 2+ times in the title"
+      "constraint": "new check: warn when the focus keyword appears 2+ times in the title",
+      "expect": {
+        "title-kw-repeat": {
+          "evidence": "google",
+          "neverBad": true
+        }
+      }
     },
     {
       "id": "title-obsolete",
       "source": "title",
       "quote": "Obsolete <title> elements: When the same page is used year-after-year for recurring information, but the <title> element didn't get updated to reflect the latest date.",
       "applies": ["title-stale-year"],
-      "constraint": "warn only"
+      "constraint": "warn only",
+      "expect": {
+        "title-stale-year": {
+          "neverBad": true,
+          "evidence": "google"
+        }
+      }
     },
     {
       "id": "title-half-empty",
       "source": "title",
       "quote": "Half-empty <title> elements: When part of the title text is missing.",
       "applies": ["title-present"],
-      "constraint": "a title that is only a separator plus site name (e.g. '| Site Name') counts as missing"
+      "constraint": "a title that is only a separator plus site name (e.g. '| Site Name') counts as missing",
+      "expect": {
+        "title-present": {
+          "badFor": {
+            "title": "| Site Name"
+          }
+        }
+      }
     },
     {
       "id": "title-language",
       "source": "title",
       "quote": "Use the same language and writing system (meaning, the script or alphabet for a given language) as the primary content on your pages.",
       "applies": ["title-script"],
-      "constraint": "new check: warn when title script differs from content script"
+      "constraint": "new check: warn when title script differs from content script",
+      "expect": {
+        "title-script": {
+          "evidence": "google",
+          "neverBad": true
+        }
+      }
     },
     {
       "id": "meta-description",
       "source": "snippet",
       "quote": "Google primarily uses the content on the page to automatically determine the appropriate snippet. We may also use descriptive information in the meta description element when it describes the page better than other parts of the content.",
       "applies": ["meta-present", "meta-width"],
-      "constraint": "no length limit; width is warn only"
+      "constraint": "no length limit; width is warn only",
+      "expect": {
+        "meta-present": {
+          "evidence": "google"
+        },
+        "meta-width": {
+          "neverBad": true
+        }
+      }
     },
     {
       "id": "meta-keyword-lists",
       "source": "snippet",
       "quote": "meta descriptions comprised of long strings of keywords don't give users a clear idea of the page's content, and are less likely to be displayed as a snippet.",
       "applies": ["kw-in-meta"],
-      "constraint": "keyword in meta is best-practice; stuffing the meta should warn"
+      "constraint": "keyword in meta is best-practice; stuffing the meta should warn",
+      "expect": {
+        "kw-in-meta": {
+          "evidence": "best-practice"
+        }
+      }
     },
     {
       "id": "link-text",
       "source": "linktext",
       "quote": "Lighthouse flags the following generic link text: click here, click this, go, here, this, start, right here, more, learn more",
       "applies": ["link-text"],
-      "constraint": "google evidence for exactly this list; extra phrases (read more, continue) are best-practice"
+      "constraint": "google evidence for exactly this list; extra phrases (read more, continue) are best-practice",
+      "expect": {
+        "link-text": {
+          "evidence": "google",
+          "flagsLighthouseList": true
+        }
+      }
     },
     {
       "id": "link-url-as-text",
       "source": "linktext",
       "quote": "Don't use the page's URL as the link description unless you have a good reason to do so",
       "applies": ["link-text"],
-      "constraint": "flag bare-URL link text as a warning"
+      "constraint": "flag bare-URL link text as a warning",
+      "expect": {
+        "link-text": {
+          "warnFor": "https://example.com/page"
+        }
+      }
     },
     {
       "id": "crawlable-links",
       "source": "links",
       "quote": "Generally, Google can only crawl your link if it's an <a> HTML element (also known as anchor element) with an href attribute.",
       "applies": ["crawlable-links"],
-      "constraint": "google evidence"
+      "constraint": "google evidence",
+      "expect": {
+        "crawlable-links": {
+          "evidence": "google"
+        }
+      }
     },
     {
       "id": "internal-links",
       "source": "links",
       "quote": "Every page you care about should have a link from at least one other page on your site.",
       "applies": ["internal-links"],
-      "constraint": "google evidence for linking; the count threshold (2) is best-practice"
+      "constraint": "google evidence for linking; the count threshold (2) is best-practice",
+      "expect": {
+        "internal-links": {
+          "evidence": "google"
+        }
+      }
     },
     {
       "id": "nofollow",
       "source": "links",
       "quote": "Use nofollow only when you don't trust the source, and not for every external link on your site.",
       "applies": ["dofollow-external"],
-      "constraint": "evidence upgraded to google"
+      "constraint": "evidence upgraded to google",
+      "expect": {
+        "dofollow-external": {
+          "evidence": "google"
+        }
+      }
     },
     {
       "id": "image-alt",
       "source": "images",
       "quote": "Use descriptive filenames, titles, and alt text",
       "applies": ["image-alt", "image-filename"],
-      "constraint": "google evidence"
+      "constraint": "google evidence",
+      "expect": {
+        "image-alt": {
+          "evidence": "google"
+        },
+        "image-filename": {
+          "evidence": "google"
+        }
+      }
     },
     {
       "id": "byline",
       "source": "helpful",
       "quote": "We strongly encourage adding accurate authorship information, such as bylines to content where readers might expect it.",
       "applies": ["author"],
-      "constraint": "v1.1"
+      "constraint": "v1.1",
+      "expect": {
+        "deferred": "v1.1"
+      }
     },
     {
       "id": "article-schema",
       "source": "article",
       "quote": "There are no required properties; instead, add the properties that apply to your content.",
       "applies": ["schema-article"],
-      "constraint": "v1.1; missing properties are a tip, never bad"
+      "constraint": "v1.1; missing properties are a tip, never bad",
+      "expect": {
+        "deferred": "v1.1"
+      }
     },
     {
       "id": "faq-rich-results",
       "source": "faq",
       "quote": "FAQ (from FAQPage structured data) rich results will only be shown for well-known, authoritative government and health websites.",
       "applies": [],
-      "constraint": "never recommend FAQ schema for rich results"
+      "constraint": "never recommend FAQ schema for rich results",
+      "expect": {
+        "*": {
+          "neverRecommends": "FAQ schema"
+        }
+      }
     },
     {
       "id": "eeat",
       "source": "starter",
       "quote": "Thinking E-E-A-T is a ranking factor: No, it's not.",
       "applies": ["author", "dates"],
-      "constraint": "trust checks are tips/recommended, never critical"
+      "constraint": "trust checks are tips/recommended, never critical",
+      "expect": {
+        "*": {
+          "noCriticalTrustChecks": true
+        }
+      }
     }
   ]
 }

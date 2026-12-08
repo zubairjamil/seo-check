@@ -112,7 +112,7 @@ const EXTRA_WIDTHS = {
   '™': 1000,
   '°': 400,
   '×': 584,
-  ' ': 278,
+  '\u00a0': 278,
 };
 
 export const TITLE_FONT_PX = 20;

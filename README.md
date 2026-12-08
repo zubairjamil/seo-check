@@ -19,10 +19,27 @@ documentation: [tests/calibration/google-rules.json](tests/calibration/google-ru
 | `npm run test:calibration` | Checks the rule engine against Google's documented rules                          |
 | `npm run lint`             | ESLint, including the security bans (no innerHTML, eval, document.write…)         |
 
+## Sample report
+
+`node scripts/sample-report.mjs` prints the full report for the built-in sample
+article. A copy is in [docs/sample-report.md](docs/sample-report.md).
+
+## How to add a check
+
+1. Add an object to the right group file in `src/checks/` (for example
+   `additional.js`) with `id`, `label`, `tier`, `evidence`, `source` and a
+   `run(context)` that returns `good(msg)`, `warn(msg, tip)` or `bad(msg, tip)`.
+   Use `needsKeyword: true` or `appliesTo` to skip it when it doesn't apply.
+2. Add tests for each threshold edge in `tests/unit/checks-*.test.js`.
+3. If Google's documentation covers it, add the quote and the expectation to
+   `tests/calibration/google-rules.json`.
+
+The UI never needs to change: it renders whatever the registry returns.
+
 ## Build status
 
 - [x] Phase 1: setup
 - [x] Phase 2: text and parsing
-- [ ] Phase 3: checks and scoring
+- [x] Phase 3: checks and scoring
 - [ ] Phase 4: interface
 - [ ] Phase 5: polish

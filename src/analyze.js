@@ -1,46 +1,42 @@
-import { extractContent } from './parse/extract.js';
-import { buildTextModel } from './text/model.js';
-import { detectLanguage } from './lang/detect.js';
-import { createMatcher } from './text/keyword.js';
+import { buildContext } from './checks/context.js';
+import { runChecks } from './checks/registry.js';
+import { scoreAll, groupSummaries, fixFirst } from './score.js';
 import { readingTime } from './text/words.js';
+import { classifyLink } from './checks/helpers.js';
 
 /**
  * analyze(doc, inputs) → Analysis. Pure function: no DOM, no I/O.
- * Phase 2: content, text model, language and keyword statistics.
- * Checks and scores arrive in phase 3.
  * @param {object} doc  editor document as plain JSON (Tiptap/ProseMirror)
- * @param {{keyword?: string, language?: string, htmlLang?: string, url?: string}} inputs
+ * @param {object} rawInputs  see normalizeInputs in checks/context.js
  */
-export function analyze(doc, inputs = {}) {
-  const content = extractContent(doc);
-  const text = buildTextModel(content);
-  const language = detectLanguage(text.text, {
-    override: inputs.language,
-    htmlLang: inputs.htmlLang,
-  });
-  const matcher = createMatcher(inputs.keyword || '', { isEnglish: language.isEnglish });
-  const keywordUses = matcher.isEmpty
-    ? 0
-    : text.proseBlocks.reduce((n, { block }) => n + matcher.forms(block.proseText).count, 0);
+export function analyze(doc, rawInputs = {}) {
+  const ctx = buildContext(doc, rawInputs);
+  const checks = runChecks(ctx);
+  const kinds = ctx.links.map((l) => classifyLink(l.href, ctx.url));
 
-  const links = content.links.filter((l) => !l.inToc);
   return {
     version: 1,
-    inputs,
-    language,
+    inputs: { ...ctx.inputs, now: ctx.now.toISOString() },
+    language: ctx.language,
+    preset: ctx.preset,
     stats: {
-      words: text.wordCount,
-      readingMinutes: readingTime(text.wordCount),
-      sentences: text.sentences.length,
-      paragraphs: text.paragraphs.length,
-      headings: content.headings.length,
-      links: links.length,
-      images: content.images.length,
-      videos: content.videos.length,
-      keywordUses,
-      keywordDensity: text.wordCount ? (keywordUses / text.wordCount) * 100 : 0,
+      words: ctx.text.wordCount,
+      readingMinutes: readingTime(ctx.text.wordCount),
+      sentences: ctx.text.sentences.length,
+      paragraphs: ctx.text.paragraphs.length,
+      headings: ctx.content.headings.length,
+      links: ctx.links.length,
+      internalLinks: kinds.filter((k) => k === 'internal').length,
+      externalLinks: kinds.filter((k) => k === 'external').length,
+      images: ctx.images.length,
+      videos: ctx.content.videos.length,
+      media: ctx.media,
+      keywordUses: ctx.keywordUses,
+      keywordDensity: Math.round(ctx.density * 100) / 100,
     },
-    checks: [],
-    scores: { seo: null, readability: null },
+    checks,
+    groups: groupSummaries(checks),
+    scores: scoreAll(checks, { hasKeyword: Boolean(ctx.keyword) }),
+    fixFirst: fixFirst(checks),
   };
 }
