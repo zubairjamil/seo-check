@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' file:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Free SEO Checker – Rank Math-Style Content Analysis</title>
     <meta
@@ -256,6 +256,16 @@
                 <button type="button" class="btn btn--ghost" id="start-new">Start new</button>
               </span>
             </div>
+            <div class="device-note" id="device-note" role="note" hidden>
+              <p>
+                🔒 Your draft and settings are saved <strong>only on this device</strong>. No
+                cookies, no tracking, nothing uploaded.
+                <a href="#privacy-storage">Privacy &amp; storage</a>
+              </p>
+              <button type="button" class="btn btn--small btn--primary" id="device-note-ok">
+                Got it
+              </button>
+            </div>
           </section>
         </div>
 
@@ -415,6 +425,27 @@
           its source.
         </p>
 
+        <h2 id="privacy-storage">Privacy &amp; storage</h2>
+        <p>
+          This site uses <strong>no cookies</strong>, no analytics and no tracking, and it loads
+          nothing from other websites. The analysis runs in your browser; nothing you paste is
+          uploaded.
+        </p>
+        <p>
+          To make the tool work, it keeps a few things in your browser’s storage on this device:
+        </p>
+        <ul>
+          <li>your draft and its inputs, so a refresh doesn’t lose your work;</li>
+          <li>your settings and the keywords you analysed recently;</li>
+          <li>the words you added with <em>Add to my words</em>;</li>
+          <li>whether you turned the grammar check on, and that you’ve seen the storage note.</li>
+        </ul>
+        <p>
+          The grammar check is optional. When you turn it on, your browser downloads the grammar
+          engine (about 8 MB, once) from this site, and it runs on your device too.
+          <em>Clear my data</em> at the bottom of the page removes everything listed above.
+        </p>
+
         <h2>Is my content private?</h2>
         <p>
           Yes. The whole analysis runs in your browser, on your own device. Your text, keyword and
@@ -482,10 +513,14 @@
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
         <p>
-          Runs entirely in your browser. Drafts, inputs and keyword history are kept in this browser
-          only.
+          Runs entirely in your browser. No cookies, no tracking. Drafts, settings and your word
+          list are kept in this browser only.
         </p>
-        <button type="button" class="linkish" id="clear-data">Clear my data</button>
+        <span class="site-footer__links">
+          <a href="#privacy-storage">Privacy &amp; storage</a>
+          <a href="THIRD_PARTY_LICENSES.md">Licences</a>
+          <button type="button" class="linkish" id="clear-data">Clear my data</button>
+        </span>
       </div>
     </footer>
     <script type="module" src="/src/main.js"></script>

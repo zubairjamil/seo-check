@@ -8,7 +8,16 @@ import { cleanPastedHtml } from './editor/pasteClean.js';
 import { renderReport } from './report/render.js';
 import { reportToText } from './report/text.js';
 import { el, $, clear } from './ui/dom.js';
-import { saveDraft, loadDraft, clearDraft, clearAllData } from './storage.js';
+import {
+  saveDraft,
+  loadDraft,
+  clearDraft,
+  clearAllData,
+  loadUserWords,
+  saveUserWords,
+  getFlag,
+  setFlag,
+} from './storage.js';
 import { rememberKeyword, clearKeywordHistory } from './history.js';
 import { detectInput } from './parse/detect.js';
 import { markdownToDom, plainTextToDom } from './parse/markdown.js';
@@ -53,6 +62,9 @@ const ui = {
   onExport,
   onClearHistory,
   onShowWhere,
+  onAddWord,
+  onManageWords,
+  onEnableGrammar,
 };
 const session = {
   keywordSeen: new Map(),
@@ -60,15 +72,20 @@ const session = {
   htmlLang: '',
   lastAnalysis: null,
   sourceDoc: null,
+  userWords: loadUserWords(),
+  grammarOn: getFlag('grammar'),
 };
 let analyzeTimer = 0;
+let dictionaryTimer = 0;
 let saveTimer = 0;
 let requestId = 0;
 
 // ---------- worker ----------
 const worker = new AnalyzerWorker();
 worker.onmessage = ({ data }) => {
+  if (data.type === 'grammar-state') return;
   if (data.id !== requestId) return; // a newer request is on its way
+  clearTimeout(dictionaryTimer);
   session.pending = false;
   if (!data.ok) {
     notify(`Analysis error: ${data.error}`);
@@ -160,8 +177,15 @@ function runAnalysis() {
   if (seen)
     ui.history = new Date(seen).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   requestId++;
+  if (requestId === 1)
+    dictionaryTimer = setTimeout(() => {
+      const loading = $('.report__loading');
+      if (loading) loading.textContent = 'Loading dictionary…';
+    }, 500);
   worker.postMessage({
     id: requestId,
+    userWords: session.userWords,
+    grammar: session.grammarOn,
     doc,
     inputs: {
       ...inputs,
@@ -327,7 +351,147 @@ function saveNow() {
     failed: 'Couldn’t save the draft on this device',
   };
   $('#savestate').textContent = text[result];
+  if (result !== 'failed') showDeviceNote();
 }
+
+// ---------- device storage note (shown once, the first time something is saved) ----------
+function showDeviceNote() {
+  const note = $('#device-note');
+  if (!note || !note.hidden || getFlag('device-note-seen')) return;
+  note.hidden = false;
+}
+$('#device-note-ok')?.addEventListener('click', () => {
+  setFlag('device-note-seen', true);
+  $('#device-note').hidden = true;
+});
+
+// ---------- writing quality: my words and grammar ----------
+function reanalyze() {
+  clearTimeout(analyzeTimer);
+  runAnalysis();
+}
+
+function onAddWord(word) {
+  session.userWords = saveUserWords([...session.userWords, word]);
+  notify(`“${word}” added to your words. It won’t be flagged again on this device.`, {
+    label: 'Manage my words',
+    run: onManageWords,
+  });
+  reanalyze();
+}
+
+function onManageWords() {
+  const list = el('ul', { class: 'words-list' });
+  const dialog = el(
+    'dialog',
+    { class: 'words-dialog', 'aria-labelledby': 'words-h' },
+    el('h2', { id: 'words-h' }, 'My words'),
+    el(
+      'p',
+      { class: 'hint' },
+      'Words you added are never flagged as spelling mistakes. They are saved only on this device.',
+    ),
+    list,
+    el(
+      'div',
+      { class: 'popover__actions' },
+      el(
+        'button',
+        { type: 'button', class: 'btn btn--primary', onclick: () => dialog.close() },
+        'Done',
+      ),
+    ),
+  );
+  const fill = () => {
+    clear(list);
+    if (!session.userWords.length)
+      list.append(
+        el(
+          'li',
+          { class: 'words-list__empty' },
+          'No words yet. Use “Add to my words” in the Spelling check.',
+        ),
+      );
+    for (const w of session.userWords)
+      list.append(
+        el(
+          'li',
+          {},
+          el('span', {}, w),
+          el(
+            'button',
+            {
+              type: 'button',
+              class: 'btn btn--ghost btn--small',
+              'aria-label': `Remove ${w}`,
+              onclick: () => {
+                session.userWords = saveUserWords(session.userWords.filter((x) => x !== w));
+                fill();
+                reanalyze();
+              },
+            },
+            'Remove',
+          ),
+        ),
+      );
+  };
+  fill();
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+// The grammar engine (Harper, 20 MB) is downloaded only when the user asks for
+// it, from this site. Offline (file://) it comes from the sidecar script that
+// ships next to index.html. Same-origin, plain file names: nothing for content
+// blockers to match.
+const GRAMMAR_FILE = 'grammar-engine-3.2.0';
+let grammarRequested = false;
+
+async function grammarBytes() {
+  if (location.protocol === 'file:') {
+    await new Promise((resolve, reject) => {
+      const script = el('script', { src: `${GRAMMAR_FILE}.js` });
+      script.addEventListener('load', resolve, { once: true });
+      script.addEventListener('error', reject, { once: true });
+      document.head.append(script);
+    });
+    const b64 = globalThis.__grammarEngine;
+    delete globalThis.__grammarEngine;
+    if (!b64) throw new Error('Grammar engine file is missing');
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  const res = await fetch(new URL(`${GRAMMAR_FILE}.wasm`, location.href));
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.arrayBuffer();
+}
+
+async function startGrammar() {
+  if (grammarRequested) return;
+  grammarRequested = true;
+  try {
+    const bytes = await grammarBytes();
+    worker.postMessage({ type: 'grammar-engine', bytes }, [bytes]);
+  } catch {
+    grammarRequested = false;
+    worker.postMessage({ type: 'grammar-blocked' });
+  }
+}
+
+function onEnableGrammar() {
+  if (!session.grammarOn)
+    notify(
+      'Downloading the grammar checker (8 MB, once). It runs in your browser; your text stays here.',
+    );
+  session.grammarOn = true;
+  setFlag('grammar', true);
+  reanalyze();
+  startGrammar();
+}
+if (session.grammarOn) startGrammar();
 
 // ---------- report actions ----------
 async function onCopy() {
@@ -516,7 +680,12 @@ $('#start-new').addEventListener('click', () => {
 $('#clear-data').addEventListener('click', () => {
   clearAllData();
   session.keywordSeen.clear();
-  notify('Your saved draft, settings and keyword history were removed from this browser.');
+  session.userWords = [];
+  session.grammarOn = false;
+  reanalyze();
+  notify(
+    'Your saved draft, settings, keyword history and word list were removed from this browser.',
+  );
 });
 
 const draft = loadDraft();

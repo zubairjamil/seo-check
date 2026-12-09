@@ -56,9 +56,10 @@ export function groupSummaries(results) {
 /**
  * Fix these first: failed checks ranked by weight × (bad 1, warn 0.5), then group
  * order, then catalogue order. Top 5; Tips only fill up when fewer than 5 remain.
- * Each item says how many points fixing it adds to its own score.
+ * Each item says how many points fixing it adds to its own score. When a
+ * writing-quality cap holds Readability down, the check behind it comes first.
  */
-export function fixFirst(results, limit = 5) {
+export function fixFirst(results, limit = 5, caps = []) {
   const failed = results
     .map((r, index) => ({ r, index }))
     .filter(({ r }) => SCORED.includes(r.score) && (r.status === 'bad' || r.status === 'warn'));
@@ -74,12 +75,20 @@ export function fixFirst(results, limit = 5) {
   };
   const main = failed.filter(({ r }) => r.tier !== 'tip').sort(cmp);
   const tips = failed.filter(({ r }) => r.tier === 'tip').sort(cmp);
-  const picked = [...main, ...tips].slice(0, limit);
+  let ordered = [...main, ...tips];
+  const capId = caps[0]?.check;
+  const capItem = capId && ordered.find(({ r }) => r.id === capId);
+  if (capItem) ordered = [capItem, ...ordered.filter((x) => x !== capItem)];
+  const picked = ordered.slice(0, limit);
+  const value = (rs, name) =>
+    name === 'readability'
+      ? applyCaps(computeScore(rs, name), capsAfter(rs, caps)).value
+      : computeScore(rs, name).value;
 
   return picked.map(({ r, index }) => {
-    const before = computeScore(results, r.score).value ?? 0;
+    const before = value(results, r.score) ?? 0;
     const fixed = results.map((x, i) => (i === index ? { ...x, status: 'good' } : x));
-    const after = computeScore(fixed, r.score).value ?? 0;
+    const after = value(fixed, r.score) ?? 0;
     return {
       id: r.id,
       label: r.label,
@@ -93,10 +102,20 @@ export function fixFirst(results, limit = 5) {
   });
 }
 
+/**
+ * Readability after the writing-quality caps (the lowest cap that applies wins).
+ * Other readability checks can never lift the result above a cap.
+ */
+export function applyCaps(score, caps = []) {
+  const cap = caps[0];
+  if (!cap || score.value === null || score.value <= cap.max) return { ...score, cap: null };
+  return { ...score, value: cap.max, capped: true, cap };
+}
+
 /** All scores for an analysis. The SEO score is gated until a focus keyword is given. */
-export function scoreAll(results, { hasKeyword }) {
+export function scoreAll(results, { hasKeyword, caps = [] }) {
   const seo = computeScore(results, 'seo');
-  const readability = computeScore(results, 'readability');
+  const readability = applyCaps(computeScore(results, 'readability'), caps);
   const a11yIssues = results.filter(
     (r) => r.score === 'a11y' && (r.status === 'warn' || r.status === 'bad'),
   ).length;
@@ -105,4 +124,10 @@ export function scoreAll(results, { hasKeyword }) {
     readability: { ...readability, band: band(readability.value), gated: false },
     a11y: { issues: a11yIssues },
   };
+}
+
+/** Caps still in force once some checks are fixed (a fixed check lifts its own caps). */
+function capsAfter(results, caps) {
+  const good = new Set(results.filter((r) => r.status === 'good').map((r) => r.id));
+  return caps.filter((c) => !good.has(c.check));
 }

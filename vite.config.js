@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { readFileSync } from 'node:fs';
 
 // pluralize (used by syllable) is a UMD file that only sets module.exports when a
 // global `require` function exists. Inside the bundled worker there is none, so it
@@ -19,6 +20,8 @@ const pluralizeUmdFix = {
 // The tool's own SEO (SPEC 10). Absolute URLs need the live address, so set
 // SITE_URL when building for the web, e.g. SITE_URL=https://example.com/ npm run build.
 // Without it, the offline build gets the parts that need no address.
+// Must match GRAMMAR_FILE in src/main.js (the version keeps the long cache safe).
+const GRAMMAR_FILE = `grammar-engine-${JSON.parse(readFileSync('node_modules/harper.js/package.json', 'utf8')).version}`;
 const TITLE = 'Free SEO Checker – Rank Math-Style Content Analysis';
 const DESCRIPTION =
   'Free SEO checker: paste your article to get SEO and readability scores and the top fixes, based on Google’s guidelines. Runs in your browser.';
@@ -31,9 +34,14 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# Compress text files (the page is about 640 KB, about 210 KB compressed)
+# File types: the grammar engine (WASM) and the licence list (Markdown, shown as text)
+AddType application/wasm .wasm
+AddType text/plain .md
+AddDefaultCharset utf-8
+
+# Compress text files and the grammar engine (20 MB → about 8 MB on the wire)
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml application/xml
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml application/xml application/wasm application/javascript
 </IfModule>
 
 # Caching: always check for a new version of the page; keep the image a week
@@ -43,6 +51,10 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
   </FilesMatch>
   <FilesMatch "\\.(jpg|png|webp)$">
     Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  # The grammar engine's name carries its version, so browsers keep it for a year
+  <FilesMatch "^grammar-engine-.*\\.(wasm|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
   # Security headers
@@ -121,6 +133,21 @@ function seoHead() {
         ...(site ? ['', `Sitemap: ${site}sitemap.xml`] : []),
       ];
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots.join('\n') + '\n' });
+      // Licences (linked from the footer) and the on-demand grammar engine: the
+      // .wasm for the web, and the same bytes as a script for file:// (offline),
+      // where pages can't fetch files but can load a script next to them.
+      this.emitFile({
+        type: 'asset',
+        fileName: 'THIRD_PARTY_LICENSES.md',
+        source: readFileSync('THIRD_PARTY_LICENSES.md'),
+      });
+      const wasm = readFileSync('node_modules/harper.js/dist/harper_wasm_slim_bg.wasm');
+      this.emitFile({ type: 'asset', fileName: `${GRAMMAR_FILE}.wasm`, source: wasm });
+      this.emitFile({
+        type: 'asset',
+        fileName: `${GRAMMAR_FILE}.js`,
+        source: `globalThis.__grammarEngine=${JSON.stringify(wasm.toString('base64'))};\n`,
+      });
       // GitHub Pages reads the custom domain from a CNAME file.
       if (site && !/\.github\.io$/.test(new URL(site).hostname))
         this.emitFile({ type: 'asset', fileName: 'CNAME', source: `${new URL(site).hostname}\n` });

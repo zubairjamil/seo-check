@@ -3,6 +3,7 @@ import { buildTextModel } from '../text/model.js';
 import { detectLanguage, scriptCounts } from '../lang/detect.js';
 import { createMatcher, parseKeywordList } from '../text/keyword.js';
 import { presetFor } from '../presets.js';
+import { computeQuality } from '../quality/quality.js';
 
 /**
  * Normalise the raw inputs from the UI.
@@ -56,8 +57,9 @@ export function dominantScript(text) {
  * Everything a check needs, computed once per analysis.
  * @param {object} doc  editor JSON
  * @param {object} rawInputs
+ * @param {{speller?: object, grammar?: object}} [tools]  writing-quality engines (worker only)
  */
-export function buildContext(doc, rawInputs) {
+export function buildContext(doc, rawInputs, tools = {}) {
   const inputs = normalizeInputs(rawInputs);
   const content = extractContent(doc);
   const text = buildTextModel(content);
@@ -79,7 +81,7 @@ export function buildContext(doc, rawInputs) {
   const images = content.images.filter((i) => !i.inToc);
   const media = images.length + content.videos.length;
 
-  return {
+  const ctx = {
     inputs,
     content,
     text,
@@ -95,4 +97,6 @@ export function buildContext(doc, rawInputs) {
     density: text.wordCount ? (keywordUses / text.wordCount) * 100 : 0,
     now: inputs.now,
   };
+  ctx.quality = computeQuality(ctx, tools);
+  return ctx;
 }

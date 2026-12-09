@@ -144,7 +144,7 @@ export const basicChecks = [
     evidence: 'best-practice',
     source: 'rankmath',
     needsKeyword: true,
-    run: ({ keyword, secondary, text, keywordUses }) => {
+    run: ({ keyword, secondary, text, keywordUses, quality }) => {
       if (keywordUses === 0)
         return bad(
           'The focus keyword is not in the content.',
@@ -154,6 +154,11 @@ export const basicChecks = [
         (m) => !text.proseBlocks.some(({ block }) => m.forms(block.proseText).count > 0),
       );
       const base = `The focus keyword appears ${keywordUses} time${keywordUses === 1 ? '' : 's'}.`;
+      if (quality?.active && quality.spelling.unknownRate > 0.15)
+        return warn(
+          `${base} Text appears to be broken; keyword checks may be unreliable.`,
+          'Fix the spelling first, then check the keywords again.',
+        );
       // Missing secondary keywords are reported but never lower the score (Rank Math behaviour).
       if (missing.length) {
         return good(

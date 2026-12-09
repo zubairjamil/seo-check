@@ -16,9 +16,9 @@ const r = (id, tier, status, extra = {}) => ({
 });
 
 describe('registry', () => {
-  it('has 47 checks with unique ids (45 from the spec + 2 from Google’s title guidance)', () => {
-    expect(CHECKS).toHaveLength(47);
-    expect(new Set(CHECKS.map((c) => c.id)).size).toBe(47);
+  it('has 50 checks with unique ids (45 from the spec + 2 from Google’s title guidance + 3 writing quality)', () => {
+    expect(CHECKS).toHaveLength(50);
+    expect(new Set(CHECKS.map((c) => c.id)).size).toBe(50);
   });
   it('does not build any check deferred to v1.1', () => {
     const deferred = [

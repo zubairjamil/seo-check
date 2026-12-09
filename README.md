@@ -12,7 +12,7 @@ documentation: [tests/calibration/google-rules.json](tests/calibration/google-ru
 | -------------------------- | --------------------------------------------------------------------------------- |
 | `npm install`              | Install dependencies                                                              |
 | `npm run dev`              | Local dev server                                                                  |
-| `npm run build`            | Build one self-contained `dist/index.html` (works offline by double-click)        |
+| `npm run build`            | Build `dist/`: `index.html` works offline by double-click; keep `grammar-engine-*` next to it for the optional grammar check |
 | `npm test`                 | Unit tests (Vitest)                                                               |
 | `npm run test:coverage`    | Unit tests with coverage (90% lines required on parse/, text/, checks/, score.js) |
 | `npm run test:e2e`         | Build, then browser tests (Playwright) on `dist/index.html` via `file://`         |
@@ -41,6 +41,15 @@ npm run build      # dist/index.html: double-click it, works offline
 
 Netlify works the same way (build `npm run build`, publish `dist`, same
 `SITE_URL` variable).
+
+## Writing quality
+
+Spelling (nspell with the US and UK dictionaries plus `src/lang/en/custom-words.txt`),
+natural sentences (function-word ratio) and grammar (Harper, loaded only when the
+user clicks *Check grammar*) run in the analysis worker and count towards
+Readability, with caps for broken text. On the web the grammar engine is
+`grammar-engine-<version>.wasm`; offline it is the `.js` file of the same name.
+Licences: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## Calibration
 

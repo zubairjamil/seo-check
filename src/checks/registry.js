@@ -5,6 +5,7 @@ import { readabilityChecks } from './readability.js';
 import { linkChecks } from './links.js';
 import { answerChecks } from './answer.js';
 import { a11yChecks } from './a11y.js';
+import { qualityChecks } from './quality.js';
 import { NO_KEYWORD } from './helpers.js';
 
 /**
@@ -25,6 +26,7 @@ export const GROUPS = [
   'Additional',
   'Title readability',
   'Content readability',
+  'Writing quality',
   'Links and media',
   'Answer readiness',
   'Accessibility',
@@ -36,6 +38,7 @@ export const CHECKS = [
   ...additionalChecks,
   ...titleChecks,
   ...readabilityChecks,
+  ...qualityChecks,
   ...linkChecks,
   ...answerChecks,
   ...a11yChecks,

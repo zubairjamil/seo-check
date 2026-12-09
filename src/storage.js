@@ -74,3 +74,47 @@ export function clearAllData(storage = globalThis.localStorage) {
     /* ignore */
   }
 }
+
+// ---------- writing quality ----------
+const USER_WORDS_KEY = 'seo-checker:user-words';
+const FLAG_PREFIX = 'seo-checker:flag:';
+
+/** The user's own word list ("Add to my words"), sorted, without duplicates. */
+export function loadUserWords(storage = globalThis.localStorage) {
+  try {
+    const list = JSON.parse(storage.getItem(USER_WORDS_KEY) || '[]');
+    return Array.isArray(list) ? list.filter((w) => typeof w === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveUserWords(words, storage = globalThis.localStorage) {
+  const clean = [...new Set(words.map((w) => String(w).trim()).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  try {
+    storage.setItem(USER_WORDS_KEY, JSON.stringify(clean));
+  } catch {
+    /* ignore: the words still apply until the page is closed */
+  }
+  return clean;
+}
+
+/** Small on/off settings, e.g. grammar check turned on, device note dismissed. */
+export function getFlag(name, storage = globalThis.localStorage) {
+  try {
+    return storage.getItem(FLAG_PREFIX + name) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setFlag(name, on, storage = globalThis.localStorage) {
+  try {
+    if (on) storage.setItem(FLAG_PREFIX + name, '1');
+    else storage.removeItem(FLAG_PREFIX + name);
+  } catch {
+    /* ignore */
+  }
+}

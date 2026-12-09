@@ -38,7 +38,11 @@
     "@tiptap/extensions": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
+    "dictionary-en": "^4.0.0",
+    "dictionary-en-gb": "^3.0.0",
     "flesch": "^2.0.1",
+    "harper.js": "^3.2.0",
+    "nspell": "^2.1.5",
     "stemmer": "^2.0.1",
     "syllable": "^5.0.1"
   }

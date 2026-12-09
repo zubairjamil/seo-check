@@ -169,6 +169,8 @@ const BANDS = [
 function nextStep(score) {
   if (score.gated) return 'Add a focus keyword to get this score.';
   if (score.value === null || score.value === undefined) return 'Add content to get this score.';
+  if (score.cap)
+    return 'Fix the writing-quality issue first: other fixes can’t lift a capped score.';
   if (score.capped) return 'Held at 50 by a failed critical check. Fix it to unlock the rest.';
   const v = score.value;
   if (v >= 100) return 'Perfect score.';
@@ -194,6 +196,13 @@ function scoreTile(name, key, a) {
   return el(
     'div',
     { class: `score-tile score-tile--${off ? 'none' : score.band}` },
+    score.cap
+      ? el(
+          'p',
+          { class: 'cap-banner', role: 'note' },
+          `${name} capped at ${score.cap.max}: ${score.cap.reason}.`,
+        )
+      : null,
     scoreRing(name, score),
     el(
       'div',
@@ -341,6 +350,14 @@ function statsBlock(a, ui) {
     ['Media', s.media],
     ['Keyword', a.inputs.keyword ? `${s.keywordUses}× · ${s.keywordDensity}%` : '—'],
     ['Language', `${a.language.name}${a.language.source === 'override' ? '' : ' (detected)'}`],
+    [
+      'Unknown words',
+      s.unknownWordsPct === null || s.unknownWordsPct === undefined ? '—' : `${s.unknownWordsPct}%`,
+    ],
+    [
+      'Grammar issues',
+      s.grammarIssues === null || s.grammarIssues === undefined ? 'Not checked' : s.grammarIssues,
+    ],
   ];
   return el(
     'section',
@@ -562,6 +579,125 @@ function checkItem(c, ui) {
               'Why it matters ↗',
             )
           : null,
+        c.id === 'spelling' && ui.onManageWords
+          ? el(
+              'button',
+              { type: 'button', class: 'linkish', onclick: ui.onManageWords },
+              'Manage my words',
+            )
+          : null,
+      ),
+      c.action === 'enable-grammar' && ui.onEnableGrammar
+        ? el(
+            'button',
+            {
+              type: 'button',
+              class: 'btn btn--ghost btn--small check__action',
+              onclick: ui.onEnableGrammar,
+            },
+            /couldn’t load/.test(c.msg) ? 'Try again' : 'Check grammar',
+          )
+        : null,
+      c.details?.kind === 'spelling' && c.details.unknown.length ? spellingList(c, ui) : null,
+      c.details?.kind === 'grammar' && c.details.issues.length ? grammarList(c, ui) : null,
+    ),
+  );
+}
+
+/** Expandable list under a check; stays open across live re-renders. */
+function subList(c, ui, summary, body) {
+  const key = `list-${c.id}`;
+  return el(
+    'details',
+    {
+      class: 'sublist',
+      open: Boolean(ui.openLists?.has(key)),
+      ontoggle: (e) => {
+        if (!ui.openLists) ui.openLists = new Set();
+        if (e.currentTarget.open) ui.openLists.add(key);
+        else ui.openLists.delete(key);
+      },
+    },
+    el('summary', { class: 'sublist__head' }, summary),
+    body,
+  );
+}
+
+const showAt = (ui, id, items) => () => ui.onShowWhere?.({ id, items });
+
+function spellingList(c, ui) {
+  const words = c.details.unknown;
+  return subList(
+    c,
+    ui,
+    `Show ${words.length} unrecognised word${words.length === 1 ? '' : 's'}`,
+    el(
+      'ul',
+      { class: 'qlist' },
+      words.map((u) =>
+        el(
+          'li',
+          { class: 'qlist__row' },
+          el(
+            'button',
+            {
+              type: 'button',
+              class: 'qlist__word',
+              title: 'Show me where',
+              onclick: showAt(ui, `spelling:${u.word}`, u.items),
+            },
+            u.word,
+          ),
+          u.count > 1 ? el('span', { class: 'qlist__count' }, `×${u.count}`) : null,
+          el(
+            'span',
+            { class: 'qlist__hint' },
+            u.suggestions.length ? `→ ${u.suggestions.join(', ')}` : 'no suggestions',
+          ),
+          ui.onAddWord
+            ? el(
+                'button',
+                {
+                  type: 'button',
+                  class: 'btn btn--ghost btn--small qlist__add',
+                  onclick: () => ui.onAddWord(u.word),
+                },
+                'Add to my words',
+              )
+            : null,
+        ),
+      ),
+    ),
+  );
+}
+
+function grammarList(c, ui) {
+  const issues = c.details.issues;
+  return subList(
+    c,
+    ui,
+    `Show ${issues.length} grammar issue${issues.length === 1 ? '' : 's'}`,
+    el(
+      'ul',
+      { class: 'qlist' },
+      issues.map((g, i) =>
+        el(
+          'li',
+          { class: 'qlist__row qlist__row--grammar' },
+          el(
+            'button',
+            {
+              type: 'button',
+              class: 'qlist__word',
+              title: 'Show me where',
+              disabled: !g.item,
+              onclick: showAt(ui, `grammar:${i}`, g.item ? [g.item] : []),
+            },
+            g.problem || '…',
+          ),
+          g.suggestion ? el('span', { class: 'qlist__fix' }, `→ ${g.suggestion}`) : null,
+          el('span', { class: 'qlist__msg' }, g.message),
+        ),
       ),
     ),
   );
