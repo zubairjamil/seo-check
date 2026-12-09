@@ -264,7 +264,7 @@ test.describe("the tool's own SEO", () => {
   test('one H1, help content and valid structured data', async ({ page }) => {
     await open(page);
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('#help h2')).toHaveCount(8);
+    await expect(page.locator('#help h2')).toHaveCount(10);
     await expect(page.locator('#help img')).toHaveCount(2);
     for (const img of await page.locator('#help img').all())
       expect((await img.getAttribute('alt')).length).toBeGreaterThan(20);
