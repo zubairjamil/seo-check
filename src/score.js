@@ -79,7 +79,10 @@ export function fixFirst(results, limit = 5, caps = []) {
   const capId = caps[0]?.check;
   const capItem = capId && ordered.find(({ r }) => r.id === capId);
   if (capItem) ordered = [capItem, ...ordered.filter((x) => x !== capItem)];
-  const picked = ordered.slice(0, limit);
+  let picked = ordered.slice(0, limit);
+  // Typos are quick to fix and readers notice them, so they always get a place.
+  const typos = ordered.find(({ r }) => r.id === 'spelling');
+  if (typos && !picked.includes(typos)) picked = [...picked.slice(0, limit - 1), typos];
   const value = (rs, name) =>
     name === 'readability'
       ? applyCaps(computeScore(rs, name), capsAfter(rs, caps)).value

@@ -25,7 +25,7 @@ export function renderReport(root, a, ui) {
     root.append(welcomeBlock(ui));
     return;
   }
-  root.append(
+  const blocks = [
     scoresBlock(a, ui),
     finalCheckNote(),
     fixFirstBlock(a, ui),
@@ -45,7 +45,8 @@ export function renderReport(root, a, ui) {
       : null,
     controlsBlock(a, ui),
     ...a.groups.map((g) => groupBlock(g, a, ui)),
-  );
+  ].filter(Boolean); // append() would print a null as the text "null"
+  root.append(...blocks);
 }
 
 /** Keys of every collapsible section, in page order. */

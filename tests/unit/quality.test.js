@@ -147,6 +147,9 @@ describe('when the checks are skipped', () => {
     expect(statusOf(a, 'natural-sentences')).toBe('skip');
     expect(statusOf(a, 'grammar')).toBe('skip');
     expect(a.scores.readability.cap).toBeFalsy();
+    // Typos always get a place in "Fix these first", even among bigger SEO fixes.
+    expect(a.fixFirst.map((f) => f.id)).toContain('spelling');
+    expect(a.fixFirst).toHaveLength(5);
     const clean = analyze(doc('Cold brew coffee is smooth.'), { language: 'en' }, { speller });
     expect(statusOf(clean, 'spelling')).toBe('good');
   });
