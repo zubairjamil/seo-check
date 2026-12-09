@@ -119,7 +119,7 @@ test.describe('accessibility', () => {
     await settled(page);
     await expect(page.getByRole('img', { name: 'SEO score 94 out of 100, good' })).toBeVisible();
     await expect(page.locator('#announcer')).toHaveText(
-      'SEO score 94 out of 100, good. Readability score 82 out of 100, good.',
+      'SEO score 94 out of 100, good. Readability score 88 out of 100, good.',
       { timeout: 4000 },
     );
   });

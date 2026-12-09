@@ -147,8 +147,8 @@ function welcomeBlock(ui) {
 
 function finalCheckNote() {
   return el(
-    'aside',
-    { class: 'report-note', 'aria-label': 'About these scores' },
+    'div',
+    { class: 'report-note', role: 'note', 'aria-label': 'About these scores' },
     el('span', { class: 'report-note__icon', 'aria-hidden': 'true' }, 'i'),
     el(
       'p',

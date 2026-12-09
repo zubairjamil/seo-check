@@ -1,8 +1,14 @@
 // Prints a Markdown report of the sample article: `node scripts/sample-report.mjs`.
 import { analyze } from '../src/analyze.js';
 import { SAMPLE_DOC, SAMPLE_INPUTS } from '../src/sample.js';
+import { nodeSpeller } from '../tests/helpers/speller.js';
 
-const a = analyze(SAMPLE_DOC, { ...SAMPLE_INPUTS, now: '2026-12-08T00:00:00Z' });
+// Same engines as the browser (spell checker on; grammar is opt-in, so off).
+const a = analyze(
+  SAMPLE_DOC,
+  { ...SAMPLE_INPUTS, now: '2026-12-08T00:00:00Z' },
+  { speller: nodeSpeller() },
+);
 const icon = { good: '✅', warn: '⚠️', bad: '❌', skip: '➖' };
 const badge = { google: 'Google', 'best-practice': 'Best practice', 'ctr-heuristic': 'CTR tip' };
 const out = [];

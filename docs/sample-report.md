@@ -5,7 +5,7 @@ Focus keyword: **running shoes** · Language: English · Content type: Blog post
 | Score | Value |
 |---|---|
 | SEO | **94/100** (good) |
-| Readability | **82/100** (good) |
+| Readability | **88/100** (good) |
 | Accessibility tips | 0 |
 
 **Stats:** 513 words · 3 min read · 33 sentences · 7 paragraphs · 7 headings · 1 internal / 1 external links · 1 media · keyword used 6× (1.17%)
@@ -13,9 +13,9 @@ Focus keyword: **running shoes** · Language: English · Content type: Blog post
 ## Fix these first
 
 1. **Content length** (+3 SEO points): 513 words. Target for a blog post: 1,000+. *This is short for this kind of page. Google has no preferred word count; this target is a guide for this kind of content.*
-2. **Short paragraphs** (+11 Readability points): 1 paragraph is over 120 words. The first starts “Fit matters more than any feature. Try shoes in t…” (132 words). *Split long paragraphs. Short ones are easier to read, especially on phones.*
+2. **Short paragraphs** (+7 Readability points): 1 paragraph is over 120 words. The first starts “Fit matters more than any feature. Try shoes in t…” (132 words). *Split long paragraphs. Short ones are easier to read, especially on phones.*
 3. **No outdated year in the title** (+2 SEO points): The title contains 2025, which is before 2026. *If the content has been updated, change the year to 2026. Google may rewrite titles with outdated dates.*
-4. **Images and videos** (+7 Readability points): 1 image or video; target 4. *Add media where it helps the reader understand.*
+4. **Images and videos** (+5 Readability points): 1 image or video; target 4. *Add media where it helps the reader understand.*
 5. **Descriptive link text** (+2 SEO points): 1 link has generic, empty or URL-only text: “here”. *Say where the link goes: “our running shoe guide” instead of “click here”.*
 
 ## Basic SEO — 1 error
@@ -74,6 +74,14 @@ Focus keyword: **running shoes** · Language: English · Content type: Blog post
 | ✅ | Transition words | tip | Best practice | 58% of sentences contain a transition word. |
 | ✅ | Varied sentence starts | tip | Best practice | No three sentences in a row start with the same word. |
 | ✅ | Lists or tables | tip | Best practice | The content uses lists or tables. |
+
+## Writing quality — All good
+
+| | Check | Tier | Evidence | Result |
+|---|---|---|---|---|
+| ✅ | Spelling | important | Best practice | All 462 checked words are recognised. |
+| ✅ | Natural sentences | important | Best practice | Your paragraphs read like natural sentences. |
+| ➖ | Grammar | recommended | Best practice | Not checked yet. The grammar check is a one-time 8 MB download that then runs in your browser. |
 
 ## Links and media — 1 error
 

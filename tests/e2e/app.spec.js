@@ -14,7 +14,7 @@ test.describe('offline single file', () => {
     const scores = await page.evaluate(() => window.__seo.analysis.scores);
     // Same numbers as the Node report in docs/sample-report.md.
     expect(scores.seo.value).toBe(94);
-    expect(scores.readability.value).toBe(82);
+    expect(scores.readability.value).toBe(88);
     const flesch = await check(page, 'flesch');
     expect(flesch.error).toBeUndefined();
     expect(flesch.status).not.toBe('skip');
