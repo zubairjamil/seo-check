@@ -219,9 +219,19 @@ export function computeQuality(ctx, tools = {}) {
     ({ block, tokens }) => block.kind !== 'tableCell' && tokens.length,
   );
   const base = { english: ctx.language.isEnglish, words: ctx.text.wordCount };
-  if (!base.english || ctx.text.wordCount < MIN_WORDS || !tools.speller) {
-    return { ...base, active: false, spelling: null, natural: null, grammar: null, source: null };
-  }
+  const off = {
+    ...base,
+    active: false,
+    spelling: null,
+    natural: null,
+    grammar: null,
+    source: null,
+  };
+  if (!base.english || !tools.speller || !ctx.text.wordCount) return off;
+  // Short texts: typos are still listed, but there are no percentages, caps or
+  // other writing-quality checks (too few words to judge).
+  if (ctx.text.wordCount < MIN_WORDS)
+    return { ...off, short: true, spelling: spelling(allBlocks, ctx.inputs, tools.speller) };
   const source = grammarSource(blocks);
   return {
     ...base,

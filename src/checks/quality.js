@@ -21,12 +21,25 @@ export const qualityChecks = [
     tier: 'important',
     evidence: 'best-practice',
     source: 'helpful',
-    appliesTo: applies,
+    appliesTo: (a) => Boolean(a.quality?.spelling),
     skipMsg,
     run: ({ quality }) => {
       const s = quality.spelling;
       const details = { kind: 'spelling', unknown: s.unknown.slice(0, 50) };
       const items = s.unknown.flatMap((u) => u.items).slice(0, 60);
+      if (quality.short) {
+        if (!s.unknownTokens) return good('No typos found so far.', { value: 0, details });
+        const list = s.unknown
+          .slice(0, 3)
+          .map((u) => u.word)
+          .join(', ');
+        const n = s.unknown.length;
+        return warn(
+          `${n} word${n === 1 ? ' isn’t' : 's aren’t'} recognised: ${list}${n > 3 ? '…' : '.'}`,
+          'Correct the typos, or add real words to your word list.',
+          { value: s.unknownRate * 100, details, items },
+        );
+      }
       if (!s.unknownTokens)
         return good(`All ${s.checked.toLocaleString('en-US')} checked words are recognised.`, {
           value: 0,

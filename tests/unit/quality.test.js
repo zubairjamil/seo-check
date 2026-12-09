@@ -138,9 +138,17 @@ describe('when the checks are skipped', () => {
       expect(statusOf(a, id)).toBe('skip');
     expect(a.scores.readability.cap).toBeNull();
   });
-  it('fewer than 50 words: skipped', () => {
+  it('fewer than 50 words: typos still listed (warning, no cap); other checks skipped', () => {
     const a = analyze(doc('Cold brew cofee is smoth.'), { language: 'en' }, { speller });
-    expect(statusOf(a, 'spelling')).toBe('skip');
+    const spelling = a.checks.find((c) => c.id === 'spelling');
+    expect(spelling.status).toBe('warn');
+    expect(spelling.msg).toContain('cofee');
+    expect(spelling.details.unknown.map((u) => u.word)).toEqual(['cofee', 'smoth']);
+    expect(statusOf(a, 'natural-sentences')).toBe('skip');
+    expect(statusOf(a, 'grammar')).toBe('skip');
+    expect(a.scores.readability.cap).toBeFalsy();
+    const clean = analyze(doc('Cold brew coffee is smooth.'), { language: 'en' }, { speller });
+    expect(statusOf(clean, 'spelling')).toBe('good');
   });
 });
 
