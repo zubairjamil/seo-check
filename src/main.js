@@ -42,7 +42,8 @@ const SAVE_DELAY = 2000;
 
 // ---------- state ----------
 const ui = {
-  filter: 'problems',
+  filter: 'all',
+  collapsed: new Set(),
   preview: 'desktop',
   history: null,
   onChange: () => render(),
@@ -175,8 +176,46 @@ function render() {
   const a = session.lastAnalysis;
   renderReport($('#report'), a, ui);
   announceScores(a.scores);
+  updateMobileBar(a.scores);
   const lang = a.language;
   $('#language-detected').textContent = lang.source === 'override' ? '' : `Detected: ${lang.name}`;
+}
+
+// ---------- mobile score bar ----------
+// On small screens the report sits below the editor; this bar keeps both
+// scores in view and jumps between the editor and the report.
+function updateMobileBar(scores) {
+  for (const key of ['seo', 'readability']) {
+    const s = scores[key];
+    const node = document.querySelector(`[data-mb="${key}"]`);
+    if (!node) continue;
+    const off = s.gated || s.value === null || s.value === undefined;
+    node.querySelector('b').textContent = off ? '–' : String(s.value);
+    node.dataset.band = off ? 'none' : s.band;
+  }
+}
+let reportInView = false;
+const jump = $('#mobile-jump');
+if (jump) {
+  const aside = $('.app__right');
+  const setJump = () => {
+    jump.textContent = reportInView ? 'Back to editor' : 'View report';
+  };
+  if ('IntersectionObserver' in window)
+    new IntersectionObserver(
+      ([entry]) => {
+        reportInView = entry.isIntersecting;
+        setJump();
+      },
+      { threshold: 0.15 },
+    ).observe(aside);
+  jump.addEventListener('click', () => {
+    const target = reportInView ? $('.editor-card') : aside;
+    target.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  });
 }
 
 // ---------- screen-reader announcements ----------

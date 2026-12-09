@@ -26,9 +26,9 @@ export function renderReport(root, a, ui) {
     return;
   }
   root.append(
-    scoresBlock(a),
-    fixFirstBlock(a),
-    statsBlock(a),
+    scoresBlock(a, ui),
+    fixFirstBlock(a, ui),
+    statsBlock(a, ui),
     previewBlock(a, ui),
     ui.history
       ? el(
@@ -42,9 +42,65 @@ export function renderReport(root, a, ui) {
           ),
         )
       : null,
-    controlsBlock(ui),
+    controlsBlock(a, ui),
     ...a.groups.map((g) => groupBlock(g, a, ui)),
   );
+}
+
+/** Keys of every collapsible section, in page order. */
+function sectionKeys(a) {
+  return ['fix', 'stats', 'preview', ...a.groups.map((g) => `group-${slug(g.name)}`)];
+}
+
+/**
+ * A section that can be opened and closed. Its state lives in ui.collapsed, so
+ * it survives the re-render that happens on every edit.
+ * @param {string} key
+ * @param {object} ui
+ * @param {Node[]} head  Content of the clickable header (heading first)
+ * @param {Node[]} body
+ */
+function collapsible(key, ui, head, body) {
+  const details = el(
+    'details',
+    {
+      class: 'fold',
+      open: !ui.collapsed?.has(key),
+      dataset: { fold: key },
+      ontoggle: (e) => {
+        if (!ui.collapsed) return;
+        if (e.currentTarget.open) ui.collapsed.delete(key);
+        else ui.collapsed.add(key);
+        syncFoldAllButton(e.currentTarget.closest('.report'));
+      },
+    },
+    el(
+      'summary',
+      { class: 'fold__head' },
+      ...head,
+      el('span', { class: 'fold__chev', 'aria-hidden': 'true' }),
+    ),
+    el('div', { class: 'fold__body' }, ...body),
+  );
+  return details;
+}
+
+/** Open every closed section that contains the element with this id. */
+function reveal(id, ui) {
+  const target = document.getElementById(id);
+  for (let d = target?.closest('details'); d; d = d.parentElement?.closest('details')) {
+    d.open = true;
+    ui.collapsed?.delete(d.dataset.fold);
+  }
+}
+const revealLink = (ui) => (e) => reveal(e.currentTarget.getAttribute('href').slice(1), ui);
+
+function syncFoldAllButton(root) {
+  const btn = root?.querySelector('#fold-all');
+  if (!btn) return;
+  const anyOpen = [...root.querySelectorAll('details.fold')].some((d) => d.open);
+  btn.textContent = anyOpen ? 'Collapse all' : 'Expand all';
+  btn.setAttribute('aria-expanded', String(anyOpen));
 }
 
 function welcomeBlock(ui) {
@@ -88,7 +144,7 @@ function welcomeBlock(ui) {
   );
 }
 
-function scoresBlock(a) {
+function scoresBlock(a, ui) {
   const n = a.scores.a11y.issues;
   return el(
     'div',
@@ -97,62 +153,70 @@ function scoresBlock(a) {
     scoreRing('Readability', a.scores.readability),
     el(
       'a',
-      { class: `a11y-chip${n ? ' a11y-chip--warn' : ''}`, href: '#group-accessibility' },
+      {
+        class: `a11y-chip${n ? ' a11y-chip--warn' : ''}`,
+        href: '#group-accessibility',
+        onclick: revealLink(ui),
+      },
       el('span', { 'aria-hidden': 'true' }, '♿'),
       ` ${n} accessibility tip${n === 1 ? '' : 's'}`,
     ),
   );
 }
 
-function fixFirstBlock(a) {
+function fixFirstBlock(a, ui) {
+  const head = (extra) => [el('h2', { id: 'fix-h' }, 'Fix these first'), extra];
   if (!a.fixFirst.length) {
     return el(
       'section',
       { class: 'card fix fix--done', 'aria-labelledby': 'fix-h' },
-      el('h2', { id: 'fix-h' }, 'Fix these first'),
-      el(
-        'p',
-        {},
-        a.stats.words
-          ? '🎉 Nothing important left to fix.'
-          : 'Paste or write your article to get started.',
-      ),
+      collapsible('fix', ui, head(null), [
+        el(
+          'p',
+          {},
+          a.stats.words
+            ? '🎉 Nothing important left to fix.'
+            : 'Paste or write your article to get started.',
+        ),
+      ]),
     );
   }
+  const count = a.fixFirst.length;
   return el(
     'section',
     { class: 'card fix', 'aria-labelledby': 'fix-h' },
-    el('h2', { id: 'fix-h' }, 'Fix these first'),
-    el(
-      'ol',
-      { class: 'fix__list' },
-      a.fixFirst.map((f) =>
-        el(
-          'li',
-          { class: `fix__item fix__item--${f.status}` },
+    collapsible('fix', ui, head(el('span', { class: 'fold__count' }, `${count} to fix`)), [
+      el(
+        'ol',
+        { class: 'fix__list' },
+        a.fixFirst.map((f) =>
           el(
-            'a',
-            { href: `#check-${f.id}` },
-            el('span', { class: 'fix__label' }, f.label),
-            f.gain > 0
-              ? el(
-                  'span',
-                  {
-                    class: 'fix__gain',
-                    title: `Adds about ${f.gain} points to the ${f.score === 'seo' ? 'SEO' : 'Readability'} score`,
-                  },
-                  `+${f.gain} ${f.score === 'seo' ? 'SEO' : 'Read'}`,
-                )
-              : null,
+            'li',
+            { class: `fix__item fix__item--${f.status}` },
+            el(
+              'a',
+              { href: `#check-${f.id}`, onclick: revealLink(ui) },
+              el('span', { class: 'fix__label' }, f.label),
+              f.gain > 0
+                ? el(
+                    'span',
+                    {
+                      class: 'fix__gain',
+                      title: `Adds about ${f.gain} points to the ${f.score === 'seo' ? 'SEO' : 'Readability'} score`,
+                    },
+                    `+${f.gain} ${f.score === 'seo' ? 'SEO' : 'Read'}`,
+                  )
+                : null,
+            ),
+            el('p', { class: 'fix__tip' }, f.tip || f.msg),
           ),
-          el('p', { class: 'fix__tip' }, f.tip || f.msg),
         ),
       ),
-    ),
+    ]),
   );
 }
 
-function statsBlock(a) {
+function statsBlock(a, ui) {
   const s = a.stats;
   const items = [
     ['Words', s.words.toLocaleString('en-US')],
@@ -166,9 +230,29 @@ function statsBlock(a) {
     ['Language', `${a.language.name}${a.language.source === 'override' ? '' : ' (detected)'}`],
   ];
   return el(
-    'dl',
-    { class: 'stats' },
-    items.map(([k, v]) => el('div', { class: 'stat' }, el('dt', {}, k), el('dd', {}, String(v)))),
+    'section',
+    { class: 'card stats-card', 'aria-labelledby': 'stats-h' },
+    collapsible(
+      'stats',
+      ui,
+      [
+        el('h2', { id: 'stats-h' }, 'Content stats'),
+        el(
+          'span',
+          { class: 'fold__count' },
+          `${s.words.toLocaleString('en-US')} words · ${s.readingMinutes} min`,
+        ),
+      ],
+      [
+        el(
+          'dl',
+          { class: 'stats' },
+          items.map(([k, v]) =>
+            el('div', { class: 'stat' }, el('dt', {}, k), el('dd', {}, String(v))),
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -191,22 +275,26 @@ function previewBlock(a, ui) {
   return el(
     'section',
     { class: 'card preview', 'aria-labelledby': 'preview-h' },
-    el(
-      'div',
-      { class: 'card__head' },
-      el('h2', { id: 'preview-h' }, 'Google preview'),
-      el(
-        'div',
-        { class: 'seg', role: 'tablist', 'aria-label': 'Preview device' },
-        tab('desktop', 'Desktop'),
-        tab('mobile', 'Mobile'),
-      ),
+    collapsible(
+      'preview',
+      ui,
+      [el('h2', { id: 'preview-h' }, 'Google preview')],
+      [
+        el(
+          'div',
+          { class: 'seg preview__tabs', role: 'tablist', 'aria-label': 'Preview device' },
+          tab('desktop', 'Desktop'),
+          tab('mobile', 'Mobile'),
+        ),
+        searchPreview(a, ui.preview),
+      ],
     ),
-    searchPreview(a, ui.preview),
   );
 }
 
-function controlsBlock(ui) {
+function controlsBlock(a, ui) {
+  const keys = sectionKeys(a);
+  const anyOpen = keys.some((k) => !ui.collapsed?.has(k));
   const opt = (value, label) =>
     el(
       'button',
@@ -229,6 +317,26 @@ function controlsBlock(ui) {
       { class: 'seg', role: 'group', 'aria-label': 'Show checks' },
       opt('problems', 'Problems only'),
       opt('all', 'All checks'),
+    ),
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'btn btn--ghost controls__fold',
+        id: 'fold-all',
+        'aria-expanded': String(anyOpen),
+        onclick: (e) => {
+          const root = e.currentTarget.closest('.report');
+          const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+          for (const d of root.querySelectorAll('details.fold')) d.open = open;
+          if (ui.collapsed) {
+            ui.collapsed.clear();
+            if (!open) keys.forEach((k) => ui.collapsed.add(k));
+          }
+          syncFoldAllButton(root);
+        },
+      },
+      anyOpen ? 'Collapse all' : 'Expand all',
     ),
     el(
       'div',
@@ -259,27 +367,31 @@ function groupBlock(g, a, ui) {
       id: `group-${slug(g.name)}`,
       'aria-labelledby': `gh-${slug(g.name)}`,
     },
-    el(
-      'h3',
-      { class: 'group__head', id: `gh-${slug(g.name)}` },
-      el('span', {}, g.name),
-      el(
-        'span',
-        { class: `group__summary group__summary--${tone}` },
-        g.summary + (g.tips ? ` · ${g.tips} tip${g.tips === 1 ? '' : 's'}` : ''),
-      ),
-    ),
-    shown.length
-      ? el(
-          'ul',
-          { class: 'checks' },
-          shown.map((c) => checkItem(c, ui)),
-        )
-      : el(
-          'p',
-          { class: 'group__empty' },
-          'No problems here. Choose “All checks” to see every result.',
+    collapsible(
+      `group-${slug(g.name)}`,
+      ui,
+      [
+        el('h3', { class: 'group__title', id: `gh-${slug(g.name)}` }, g.name),
+        el(
+          'span',
+          { class: `group__summary group__summary--${tone}` },
+          g.summary + (g.tips ? ` · ${g.tips} tip${g.tips === 1 ? '' : 's'}` : ''),
         ),
+      ],
+      [
+        shown.length
+          ? el(
+              'ul',
+              { class: 'checks' },
+              shown.map((c) => checkItem(c, ui)),
+            )
+          : el(
+              'p',
+              { class: 'group__empty' },
+              'No problems here. Choose “All checks” to see every result.',
+            ),
+      ],
+    ),
   );
 }
 
