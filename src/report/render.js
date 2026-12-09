@@ -144,22 +144,120 @@ function welcomeBlock(ui) {
   );
 }
 
-function scoresBlock(a, ui) {
-  const n = a.scores.a11y.issues;
+const BANDS = [
+  { key: 'poor', from: 0, to: 50, label: 'Poor' },
+  { key: 'needs-work', from: 51, to: 80, label: 'Needs work' },
+  { key: 'good', from: 81, to: 100, label: 'Good' },
+];
+
+/** One line on where the score stands and what it takes to reach the next band. */
+function nextStep(score) {
+  if (score.gated) return 'Add a focus keyword to get this score.';
+  if (score.value === null || score.value === undefined) return 'Add content to get this score.';
+  if (score.capped) return 'Held at 50 by a failed critical check. Fix it to unlock the rest.';
+  const v = score.value;
+  if (v >= 100) return 'Perfect score.';
+  if (v >= 81) return `In the top band · ${100 - v} pts to a perfect 100`;
+  if (v >= 51) return `${81 - v} pts to reach Good`;
+  return `${51 - v} pts to reach Needs work`;
+}
+
+/** Score card for one score: ring, check counts, band meter and next step. */
+function scoreTile(name, key, a) {
+  const score = a.scores[key];
+  const checks = a.checks.filter((c) => c.score === key && c.status !== 'skip');
+  const count = (st) => checks.filter((c) => c.status === st).length;
+  const off = score.gated || score.value === null || score.value === undefined;
+  const pill = (st, n, word) =>
+    el(
+      'span',
+      { class: `score-tile__count score-tile__count--${st}`, title: `${n} ${word}` },
+      el('span', { 'aria-hidden': 'true' }, ICON[st]),
+      ` ${n}`,
+      el('span', { class: 'sr-only' }, ` ${word}`),
+    );
   return el(
     'div',
-    { class: 'scores' },
-    scoreRing('SEO', a.scores.seo),
-    scoreRing('Readability', a.scores.readability),
+    { class: `score-tile score-tile--${off ? 'none' : score.band}` },
+    scoreRing(name, score),
     el(
-      'a',
-      {
-        class: `a11y-chip${n ? ' a11y-chip--warn' : ''}`,
-        href: '#group-accessibility',
-        onclick: revealLink(ui),
-      },
-      el('span', { 'aria-hidden': 'true' }, '♿'),
-      ` ${n} accessibility tip${n === 1 ? '' : 's'}`,
+      'div',
+      { class: 'score-tile__counts' },
+      pill('good', count('good'), 'passed'),
+      pill('warn', count('warn'), 'warnings'),
+      pill('bad', count('bad'), 'failed'),
+    ),
+    el(
+      'div',
+      { class: 'band-meter', 'aria-hidden': 'true' },
+      BANDS.map((b) =>
+        el('span', {
+          class: `band-meter__seg band-meter__seg--${b.key}${!off && score.band === b.key ? ' is-current' : ''}`,
+          style: `flex: ${b.to - b.from + 1}`,
+          title: `${b.label}: ${b.from}–${b.to}`,
+        }),
+      ),
+      off
+        ? null
+        : el('span', {
+            class: 'band-meter__mark',
+            style: `left: ${Math.min(100, Math.max(0, score.value))}%`,
+          }),
+    ),
+    el('p', { class: 'score-tile__next' }, nextStep(score)),
+  );
+}
+
+function scoresBlock(a, ui) {
+  const n = a.scores.a11y.issues;
+  const top = a.fixFirst.find((f) => f.gain > 0);
+  const total = a.checks.filter((c) => c.status !== 'skip');
+  const passed = total.filter((c) => c.status === 'good').length;
+  return el(
+    'section',
+    { class: 'scores', 'aria-labelledby': 'scores-h' },
+    el(
+      'div',
+      { class: 'scores__head' },
+      el('h2', { id: 'scores-h' }, 'Your scores'),
+      el('span', { class: 'scores__meta' }, `${passed} of ${total.length} checks passed`),
+    ),
+    el(
+      'div',
+      { class: 'scores__tiles' },
+      scoreTile('SEO', 'seo', a),
+      scoreTile('Readability', 'readability', a),
+    ),
+    el(
+      'div',
+      { class: 'scores__foot' },
+      top
+        ? el(
+            'a',
+            {
+              class: 'scores__next',
+              href: `#check-${top.id}`,
+              onclick: revealLink(ui),
+            },
+            el('span', { class: 'scores__next-k' }, 'Biggest win'),
+            el('span', { class: 'scores__next-v' }, top.label),
+            el(
+              'span',
+              { class: 'fix__gain' },
+              `+${top.gain} ${top.score === 'seo' ? 'SEO' : 'Read'}`,
+            ),
+          )
+        : null,
+      el(
+        'a',
+        {
+          class: `a11y-chip${n ? ' a11y-chip--warn' : ''}`,
+          href: '#group-accessibility',
+          onclick: revealLink(ui),
+        },
+        el('span', { 'aria-hidden': 'true' }, '♿'),
+        ` ${n} accessibility tip${n === 1 ? '' : 's'}`,
+      ),
     ),
   );
 }

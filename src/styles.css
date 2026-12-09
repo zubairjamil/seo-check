@@ -1536,3 +1536,223 @@ textarea {
     padding: 14px;
   }
 }
+
+/* ---------- score card ---------- */
+.scores {
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+}
+.scores__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scores__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+.scores__meta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.scores__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.score-tile {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--border);
+  min-width: 0;
+}
+.score-tile--good {
+  border-top-color: var(--ring-good);
+}
+.score-tile--needs-work {
+  border-top-color: var(--ring-warn);
+}
+.score-tile--poor {
+  border-top-color: var(--ring-bad);
+}
+.score-tile .ring {
+  flex: none;
+  gap: 10px;
+}
+.score-tile .ring__svg {
+  width: 72px;
+  height: 72px;
+}
+.score-tile .ring__center {
+  width: 72px;
+}
+.score-tile .ring__value {
+  font-size: 1.4rem;
+}
+.score-tile .ring__label strong {
+  font-size: 0.95rem;
+}
+.score-tile__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.score-tile__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.score-tile__count--good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.score-tile__count--warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.score-tile__count--bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.band-meter {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  margin-top: 2px;
+}
+.band-meter__seg {
+  border-radius: 999px;
+  opacity: 0.35;
+}
+.band-meter__seg.is-current {
+  opacity: 1;
+}
+.band-meter__seg--poor {
+  background: var(--ring-bad);
+}
+.band-meter__seg--needs-work {
+  background: var(--ring-warn);
+}
+.band-meter__seg--good {
+  background: var(--ring-good);
+}
+.band-meter__mark {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--fg);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+}
+.score-tile__next {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.scores__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.scores__next {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.scores__next:hover {
+  border-color: var(--accent);
+}
+.scores__next-k {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.scores__next-v {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Narrow sidebar or phone: ring centred above its label. */
+@container (max-width: 470px) {
+  .score-tile {
+    text-align: center;
+    justify-items: center;
+  }
+  .score-tile .ring {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .score-tile .ring__center {
+    left: 50%;
+    top: 36px;
+    transform: translate(-50%, -50%);
+  }
+  .score-tile__counts {
+    justify-content: center;
+  }
+  .band-meter {
+    width: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .score-tile {
+    text-align: center;
+    justify-items: center;
+  }
+  .score-tile .ring {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .score-tile .ring__center {
+    left: 50%;
+    top: 36px;
+    transform: translate(-50%, -50%);
+  }
+  .score-tile__counts {
+    justify-content: center;
+  }
+  .band-meter {
+    width: 100%;
+  }
+}
+/* Very small phones: one tile per row. */
+@media (max-width: 340px) {
+  .scores__tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
