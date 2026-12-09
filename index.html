@@ -146,16 +146,10 @@
                 </div>
                 <div class="field">
                   <label for="language">Language</label>
-                  <select id="language" name="language">
-                    <option value="auto">Auto-detect</option>
-                    <option value="en">English</option>
-                    <option value="ur">Urdu</option>
-                    <option value="ar">Arabic</option>
-                    <option value="fa">Persian</option>
-                    <option value="hi">Hindi</option>
-                    <option value="und">Other</option>
+                  <select id="language" name="language" disabled aria-describedby="language-hint">
+                    <option value="en" selected>English</option>
                   </select>
-                  <p class="hint" id="language-detected" aria-live="polite"></p>
+                  <p class="hint" id="language-hint">The checker works in English.</p>
                 </div>
               </div>
             </details>
@@ -224,6 +218,18 @@
                   HTML source
                 </button>
               </div>
+            </div>
+            <div class="switches" role="group" aria-label="Writing checks">
+              <label class="switch">
+                <input type="checkbox" id="spell-switch" role="switch" checked />
+                <span class="switch__track" aria-hidden="true"></span>
+                Spelling check
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="grammar-switch" role="switch" />
+                <span class="switch__track" aria-hidden="true"></span>
+                Grammar check <span class="hint">8 MB, once</span>
+              </label>
             </div>
             <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
             <div id="pane-editor" role="tabpanel" aria-labelledby="tab-editor" class="editor-pane">
@@ -459,13 +465,12 @@
 
         <h2>Which languages does the SEO checker support?</h2>
         <p>
-          The keyword, title, URL, link and image checks work in any language. The checker detects
-          your language, or you can choose it under <em>More options</em>.
+          The checker works in English. Its readability formula, transition words, passive-voice
+          rules, spelling and grammar checks are all built for English text.
         </p>
         <p>
-          However, the readability formula, transition words and passive-voice rules are built for
-          English. In other languages the checker skips those checks instead of failing them, so
-          they never lower your score.
+          The spelling check accepts both US and UK spelling. You can turn the spelling and grammar
+          checks on or off with the switches above the editor.
         </p>
 
         <h2>Does a high score guarantee better rankings?</h2>

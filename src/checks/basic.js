@@ -154,7 +154,7 @@ export const basicChecks = [
         (m) => !text.proseBlocks.some(({ block }) => m.forms(block.proseText).count > 0),
       );
       const base = `The focus keyword appears ${keywordUses} time${keywordUses === 1 ? '' : 's'}.`;
-      if (quality?.active && quality.spelling.unknownRate > 0.15)
+      if (quality?.active && quality.spelling?.unknownRate > 0.15)
         return warn(
           `${base} Text appears to be broken; keyword checks may be unreliable.`,
           'Fix the spelling first, then check the keywords again.',

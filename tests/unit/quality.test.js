@@ -155,6 +155,18 @@ describe('when the checks are skipped', () => {
   });
 });
 
+describe('spelling switched off', () => {
+  it('spelling is skipped as "off"; natural sentences still run; no spelling cap', () => {
+    const broken = doc(repeat('Blorp fnark zib wex qorm plint', 60));
+    const a = analyze(broken, { language: 'en' }, { speller, spelling: false });
+    const s = a.checks.find((c) => c.id === 'spelling');
+    expect(s.status).toBe('skip');
+    expect(s.msg).toBe('Spelling check is off.');
+    expect(statusOf(a, 'natural-sentences')).not.toBe('skip');
+    expect(a.scores.readability.cap?.check).not.toBe('spelling');
+  });
+});
+
 describe('grammar (Harper)', () => {
   const grammar = createGrammar();
   beforeAll(async () => {

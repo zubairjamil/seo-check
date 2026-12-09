@@ -22,7 +22,8 @@ export const qualityChecks = [
     evidence: 'best-practice',
     source: 'helpful',
     appliesTo: (a) => Boolean(a.quality?.spelling),
-    skipMsg,
+    skipMsg: (a) =>
+      a.language.isEnglish && a.quality?.spellOff ? 'Spelling check is off.' : skipMsg(a),
     run: ({ quality }) => {
       const s = quality.spelling;
       const details = { kind: 'spelling', unknown: s.unknown.slice(0, 50) };
@@ -109,7 +110,7 @@ export const qualityChecks = [
       if (g.state === 'off')
         return {
           status: 'skip',
-          msg: 'Not checked yet. The grammar check is a one-time 8 MB download that then runs in your browser.',
+          msg: 'Grammar check is off. Turning it on is a one-time 8 MB download; it then runs in your browser.',
           action: 'enable-grammar',
         };
       if (g.state === 'loading') return { status: 'skip', msg: 'Checking grammar…' };

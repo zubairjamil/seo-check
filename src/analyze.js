@@ -37,14 +37,15 @@ export function analyze(doc, rawInputs = {}, tools = {}) {
       media: ctx.media,
       keywordUses: ctx.keywordUses,
       keywordDensity: Math.round(ctx.density * 100) / 100,
-      unknownWordsPct: q.active ? Math.round(q.spelling.unknownRate * 1000) / 10 : null,
+      unknownWordsPct:
+        q.spelling && q.active ? Math.round(q.spelling.unknownRate * 1000) / 10 : null,
       grammarIssues: q.active && q.grammar.state === 'ready' ? q.grammar.issues.length : null,
     },
     quality: {
       active: q.active,
       grammarState: q.active ? q.grammar.state : null,
       grammarSource: q.active ? q.source : null,
-      dialect: q.active ? q.spelling.dialect : null,
+      dialect: q.active ? q.spelling?.dialect || 'us' : null,
     },
     // Text Google might use as the snippet when there's no meta description.
     snippet: (ctx.text.paragraphs[0]?.text || '').replace(/\s+/g, ' ').trim().slice(0, 320),

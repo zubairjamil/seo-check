@@ -227,16 +227,19 @@ export function computeQuality(ctx, tools = {}) {
     grammar: null,
     source: null,
   };
-  if (!base.english || !tools.speller || !ctx.text.wordCount) return off;
+  // The user can switch the spelling check off; the other checks still run.
+  const spellOff = tools.spelling === false;
+  if (!base.english || !ctx.text.wordCount || (!tools.speller && !spellOff)) return off;
+  const spell = () => (spellOff ? null : spelling(allBlocks, ctx.inputs, tools.speller));
   // Short texts: typos are still listed, but there are no percentages, caps or
   // other writing-quality checks (too few words to judge).
-  if (ctx.text.wordCount < MIN_WORDS)
-    return { ...off, short: true, spelling: spelling(allBlocks, ctx.inputs, tools.speller) };
+  if (ctx.text.wordCount < MIN_WORDS) return { ...off, short: true, spellOff, spelling: spell() };
   const source = grammarSource(blocks);
   return {
     ...base,
     active: true,
-    spelling: spelling(allBlocks, ctx.inputs, tools.speller),
+    spellOff,
+    spelling: spell(),
     natural: natural(blocks),
     grammar: grammar(source, words, tools),
     source: source.text,
@@ -247,7 +250,7 @@ export function computeQuality(ctx, tools = {}) {
 export function qualityCaps(q) {
   if (!q?.active) return [];
   const caps = [];
-  const rate = q.spelling.unknownRate;
+  const rate = q.spelling?.unknownRate ?? 0;
   const pct = `${Math.round(rate * 1000) / 10}%`;
   if (rate > 0.15)
     caps.push({ max: 20, check: 'spelling', reason: `${pct} of words aren’t recognised` });

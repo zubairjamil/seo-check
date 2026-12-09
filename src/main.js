@@ -74,6 +74,7 @@ const session = {
   sourceDoc: null,
   userWords: loadUserWords(),
   grammarOn: getFlag('grammar'),
+  spellingOn: !getFlag('spelling-off'),
 };
 let analyzeTimer = 0;
 let dictionaryTimer = 0;
@@ -105,6 +106,7 @@ function readInputs() {
     const f = field(name);
     out[name] = f.type === 'checkbox' ? f.checked : f.value;
   }
+  out.language = 'en'; // the checker is English-only
   return out;
 }
 
@@ -186,6 +188,7 @@ function runAnalysis() {
     id: requestId,
     userWords: session.userWords,
     grammar: session.grammarOn,
+    spelling: session.spellingOn,
     doc,
     inputs: {
       ...inputs,
@@ -212,8 +215,6 @@ function render() {
       };
   announceScores(shownScores);
   updateMobileBar(shownScores);
-  const lang = a.language;
-  $('#language-detected').textContent = lang.source === 'override' ? '' : `Detected: ${lang.name}`;
 }
 
 // Re-render the report without moving the page: keep the sidebar's and the
@@ -488,10 +489,29 @@ function onEnableGrammar() {
     );
   session.grammarOn = true;
   setFlag('grammar', true);
+  syncSwitches();
   reanalyze();
   startGrammar();
 }
 if (session.grammarOn) startGrammar();
+
+// ---------- spelling and grammar switches ----------
+function syncSwitches() {
+  $('#spell-switch').checked = session.spellingOn;
+  $('#grammar-switch').checked = session.grammarOn;
+}
+$('#spell-switch').addEventListener('change', (e) => {
+  session.spellingOn = e.target.checked;
+  setFlag('spelling-off', !session.spellingOn);
+  reanalyze();
+});
+$('#grammar-switch').addEventListener('change', (e) => {
+  if (e.target.checked) return onEnableGrammar();
+  session.grammarOn = false;
+  setFlag('grammar', false);
+  reanalyze();
+});
+syncSwitches();
 
 // ---------- report actions ----------
 async function onCopy() {
@@ -666,7 +686,7 @@ $('#start-new').addEventListener('click', () => {
     Object.fromEntries(
       FIELDS.map((f) => [
         f,
-        f === 'contentType' ? 'blog' : f === 'language' ? 'auto' : f === 'pillar' ? false : '',
+        f === 'contentType' ? 'blog' : f === 'language' ? 'en' : f === 'pillar' ? false : '',
       ]),
     ),
   );
@@ -682,6 +702,8 @@ $('#clear-data').addEventListener('click', () => {
   session.keywordSeen.clear();
   session.userWords = [];
   session.grammarOn = false;
+  session.spellingOn = true;
+  syncSwitches();
   reanalyze();
   notify(
     'Your saved draft, settings, keyword history and word list were removed from this browser.',

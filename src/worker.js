@@ -36,7 +36,12 @@ let grammarTimer = 0;
 
 function run(req) {
   speller?.setUserWords(req.userWords);
-  const tools = { speller, grammar: req.grammar ? grammar : null };
+  const spelling = req.spelling !== false;
+  const tools = {
+    speller: spelling ? speller : null,
+    spelling,
+    grammar: req.grammar ? grammar : null,
+  };
   return analyze(req.doc, req.inputs, tools);
 }
 

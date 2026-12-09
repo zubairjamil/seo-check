@@ -596,7 +596,7 @@ function checkItem(c, ui) {
               class: 'btn btn--ghost btn--small check__action',
               onclick: ui.onEnableGrammar,
             },
-            /couldn’t load/.test(c.msg) ? 'Try again' : 'Check grammar',
+            /couldn’t load/.test(c.msg) ? 'Try again' : 'Turn on grammar check',
           )
         : null,
       c.details?.kind === 'spelling' && c.details.unknown.length ? spellingList(c, ui) : null,
