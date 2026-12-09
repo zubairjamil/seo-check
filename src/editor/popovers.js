@@ -162,3 +162,84 @@ export function setupLinkPrompt(editor, host) {
   };
   return { open };
 }
+
+/**
+ * Spelling popover: click an underlined word to see suggestions, replace it,
+ * or add it to "my words".
+ * @param {{suggestionsFor: (word: string) => string[], onAdd: (word: string) => void}} hooks
+ */
+export function setupSpellPopover(editor, host, hooks) {
+  const panel = el('div', {
+    class: 'popover popover--spell',
+    role: 'dialog',
+    'aria-label': 'Spelling',
+    hidden: true,
+  });
+  host.appendChild(panel);
+  const close = () => {
+    panel.hidden = true;
+  };
+
+  const open = ({ from, to, word }) => {
+    clear(panel);
+    const replace = (text) => {
+      // Keep the capital letter the user typed.
+      const out = /^[A-Z]/.test(word) ? text[0].toUpperCase() + text.slice(1) : text;
+      editor.chain().focus().insertContentAt({ from, to }, out).run();
+      close();
+    };
+    const suggestions = hooks.suggestionsFor(word).slice(0, 3);
+    panel.append(
+      el('p', { class: 'popover__title' }, `“${word}” isn’t recognised`),
+      suggestions.length
+        ? el(
+            'div',
+            { class: 'popover__suggest' },
+            ...suggestions.map((s) =>
+              el(
+                'button',
+                { type: 'button', class: 'btn btn--small', onclick: () => replace(s) },
+                s,
+              ),
+            ),
+          )
+        : el('p', { class: 'popover__file' }, 'No suggestions.'),
+      el(
+        'div',
+        { class: 'popover__actions' },
+        el(
+          'button',
+          { type: 'button', class: 'btn btn--ghost btn--small', onclick: close },
+          'Close',
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn--ghost btn--small',
+            onclick: () => {
+              hooks.onAdd(word);
+              close();
+            },
+          },
+          'Add to my words',
+        ),
+      ),
+    );
+    const hostRect = host.getBoundingClientRect();
+    let bottom = hostRect.top + 40;
+    try {
+      bottom = editor.view.coordsAtPos(from).bottom;
+    } catch {
+      /* no layout (tests) */
+    }
+    panel.style.top = `${Math.max(8, bottom - hostRect.top + 6)}px`;
+    panel.hidden = false;
+  };
+
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && !panel.hidden && close());
+  document.addEventListener('mousedown', (e) => {
+    if (!panel.hidden && !panel.contains(e.target) && !e.target.closest?.('.spell-err')) close();
+  });
+  return { open, close };
+}

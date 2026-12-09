@@ -3,7 +3,8 @@ import './styles.css';
 import { createEditor, makeH1, hasH1 } from './editor/setup.js';
 import { createToolbar } from './editor/toolbar.js';
 import { showHighlights, clearHighlights } from './editor/highlight.js';
-import { setupImagePopover, setupLinkPrompt } from './editor/popovers.js';
+import { showSpellMarks, clearSpellMarks } from './editor/spellmarks.js';
+import { setupImagePopover, setupLinkPrompt, setupSpellPopover } from './editor/popovers.js';
 import { cleanPastedHtml } from './editor/pasteClean.js';
 import { renderReport } from './report/render.js';
 import { reportToText } from './report/text.js';
@@ -204,6 +205,7 @@ function render() {
   if (!session.lastAnalysis) return;
   const a = session.lastAnalysis;
   renderReportInPlace(a);
+  updateSpellMarks();
   // No words yet: the report shows the welcome card, so nothing else may show
   // a score either (an empty article still computes e.g. Readability 80).
   const shownScores = a.stats.words
@@ -367,6 +369,18 @@ $('#device-note-ok')?.addEventListener('click', () => {
 });
 
 // ---------- writing quality: my words and grammar ----------
+/** Unknown words from the last analysis (empty when the spelling check is off). */
+function unknownWords() {
+  const check = session.lastAnalysis?.checks.find((c) => c.id === 'spelling');
+  return check?.details?.kind === 'spelling' ? check.details.unknown : [];
+}
+
+/** Red underlines in the editor for the words the spelling check flags. */
+function updateSpellMarks() {
+  if (!session.spellingOn) return clearSpellMarks(editor);
+  showSpellMarks(editor, unknownWords());
+}
+
 function reanalyze() {
   clearTimeout(analyzeTimer);
   runAnalysis();
@@ -482,11 +496,58 @@ async function startGrammar() {
   }
 }
 
-function onEnableGrammar() {
-  if (!session.grammarOn)
-    notify(
-      'Downloading the grammar checker (8 MB, once). It runs in your browser; your text stays here.',
+/** Turning grammar on downloads 8 MB, so the visitor must allow it first. */
+function askGrammarDownload() {
+  return new Promise((resolve) => {
+    const finish = (allowed) => {
+      dialog.close();
+      dialog.remove();
+      resolve(allowed);
+    };
+    const dialog = el(
+      'dialog',
+      { class: 'words-dialog', 'aria-labelledby': 'grammar-ask-h' },
+      el('h2', { id: 'grammar-ask-h' }, 'Download the grammar checker?'),
+      el(
+        'p',
+        {},
+        'The grammar check needs a one-time 8 MB download from this site. It then runs in your browser: your text is never sent anywhere.',
+      ),
+      el(
+        'div',
+        { class: 'words-dialog__actions' },
+        el(
+          'button',
+          { type: 'button', class: 'btn btn--ghost', onclick: () => finish(false) },
+          'Not now',
+        ),
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn--primary',
+            id: 'grammar-allow',
+            onclick: () => finish(true),
+          },
+          'Allow download',
+        ),
+      ),
     );
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      finish(false);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+async function onEnableGrammar() {
+  // Already allowed on this device (or a retry after a failed download): no need to ask again.
+  if (!session.grammarOn && !(await askGrammarDownload())) {
+    syncSwitches(); // stays unchecked
+    return;
+  }
   session.grammarOn = true;
   setFlag('grammar', true);
   syncSwitches();
@@ -656,6 +717,12 @@ const editor = createEditor($('#editor'), {
     );
   },
   onImageInserted: (pos) => setTimeout(() => popover.open(pos), 50),
+  onSpellClick: (hit) => spellPopover.open(hit),
+});
+const spellPopover = setupSpellPopover(editor, $('.editor-card'), {
+  suggestionsFor: (word) =>
+    unknownWords().find((u) => u.word.toLowerCase() === word.toLowerCase())?.suggestions || [],
+  onAdd: onAddWord,
 });
 const popover = setupImagePopover(editor, $('.editor-card'));
 const linkPrompt = setupLinkPrompt(editor, $('.editor-card'));

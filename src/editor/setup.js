@@ -4,6 +4,7 @@ import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import { ImageX, VideoEmbed, TocBlock, HeadingIds } from './extensions.js';
 import { Highlights } from './highlight.js';
+import { SpellMarks } from './spellmarks.js';
 import { cleanPastedHtml } from './pasteClean.js';
 import { detectInput } from '../parse/detect.js';
 import { markdownToDom } from '../parse/markdown.js';
@@ -70,6 +71,7 @@ export function createEditor(element, hooks) {
       TocBlock,
       HeadingIds,
       Highlights,
+      SpellMarks.configure({ onClick: (hit) => hooks.onSpellClick?.(hit) }),
       Placeholder.configure({ placeholder: 'Paste your article here, or start writing…' }),
     ],
     editorProps: {
@@ -78,7 +80,8 @@ export function createEditor(element, hooks) {
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-label': 'Article content',
-        spellcheck: 'true',
+        // The site's own spelling check draws the underlines (US + UK, custom words).
+        spellcheck: 'false',
       },
       transformPastedHTML(html) {
         const out = cleanPastedHtml(html);
