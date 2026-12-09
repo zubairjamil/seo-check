@@ -148,9 +148,6 @@ function seoHead() {
         fileName: `${GRAMMAR_FILE}.js`,
         source: `globalThis.__grammarEngine=${JSON.stringify(wasm.toString('base64'))};\n`,
       });
-      // GitHub Pages reads the custom domain from a CNAME file.
-      if (site && !/\.github\.io$/.test(new URL(site).hostname))
-        this.emitFile({ type: 'asset', fileName: 'CNAME', source: `${new URL(site).hostname}\n` });
       // .htaccess for Apache/LiteSpeed hosts (Hostinger and similar); others ignore it.
       // With SITE_URL, any other address that serves these files (for example
       // saasnudge.com/seo/ when a subdomain folder sits inside the main site)

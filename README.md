@@ -8,16 +8,16 @@ documentation: [tests/calibration/google-rules.json](tests/calibration/google-ru
 
 ## Commands
 
-| Command                    | What it does                                                                      |
-| -------------------------- | --------------------------------------------------------------------------------- |
-| `npm install`              | Install dependencies                                                              |
-| `npm run dev`              | Local dev server                                                                  |
+| Command                    | What it does                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `npm install`              | Install dependencies                                                                                                         |
+| `npm run dev`              | Local dev server                                                                                                             |
 | `npm run build`            | Build `dist/`: `index.html` works offline by double-click; keep `grammar-engine-*` next to it for the optional grammar check |
-| `npm test`                 | Unit tests (Vitest)                                                               |
-| `npm run test:coverage`    | Unit tests with coverage (90% lines required on parse/, text/, checks/, score.js) |
-| `npm run test:e2e`         | Build, then browser tests (Playwright) on `dist/index.html` via `file://`         |
-| `npm run test:calibration` | Checks the rule engine against Google's documented rules                          |
-| `npm run lint`             | ESLint, including the security bans (no innerHTML, eval, document.write…)         |
+| `npm test`                 | Unit tests (Vitest)                                                                                                          |
+| `npm run test:coverage`    | Unit tests with coverage (90% lines required on parse/, text/, checks/, score.js)                                            |
+| `npm run test:e2e`         | Build, then browser tests (Playwright) on `dist/index.html` via `file://`                                                    |
+| `npm run test:calibration` | Checks the rule engine against Google's documented rules                                                                     |
+| `npm run lint`             | ESLint, including the security bans (no innerHTML, eval, document.write…)                                                    |
 
 ## Run it locally
 
@@ -27,26 +27,24 @@ npm run dev        # http://localhost:5173, reloads as you edit
 npm run build      # dist/index.html: double-click it, works offline
 ```
 
-## Deploy (free) to Cloudflare Pages
+## Deploy (Hostinger)
 
-1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, and
-   pick this repository.
-2. Build command `npm run build`, output directory `dist`.
-3. Add an environment variable **`SITE_URL`** with the live address, for example
-   `https://seo-checker.example.com/`. With it the build adds the canonical
-   link, Open Graph URL and image, breadcrumb data and `sitemap.xml`. Without
-   it, those parts are left out (the offline file doesn't need them).
-4. Add your custom domain, then submit `https://your-domain/sitemap.xml` in
-   Google Search Console.
+The live site is https://seo.saasnudge.com/, served from Hostinger. GitHub is
+only used for version control (no CI, no deploy).
 
-Netlify works the same way (build `npm run build`, publish `dist`, same
-`SITE_URL` variable).
+1. Build for the live address: `SITE_URL=https://seo.saasnudge.com/ npm run build`.
+   With `SITE_URL` the build adds the canonical link, Open Graph data,
+   breadcrumbs and `sitemap.xml`.
+2. Copy `index.html`, `.htaccess`, `og-image.jpg`, `robots.txt`, `sitemap.xml`,
+   `THIRD_PARTY_LICENSES.md` and `grammar-engine-*.wasm` from `dist/` to the
+   site folder. (`grammar-engine-*.js` is only for the offline copy.)
+3. Test the live site: `npm run check:live`.
 
 ## Writing quality
 
 Spelling (nspell with the US and UK dictionaries plus `src/lang/en/custom-words.txt`),
 natural sentences (function-word ratio) and grammar (Harper, loaded only when the
-user clicks *Check grammar*) run in the analysis worker and count towards
+user clicks _Check grammar_) run in the analysis worker and count towards
 Readability, with caps for broken text. On the web the grammar engine is
 `grammar-engine-<version>.wasm`; offline it is the `.js` file of the same name.
 Licences: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

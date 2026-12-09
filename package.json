@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run build && playwright test --trace off",
-    "test:calibration": "vitest run tests/calibration"
+    "test:calibration": "vitest run tests/calibration",
+    "check:live": "node scripts/check-live.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
