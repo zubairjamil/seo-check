@@ -177,8 +177,17 @@ function render() {
   if (!session.lastAnalysis) return;
   const a = session.lastAnalysis;
   renderReportInPlace(a);
-  announceScores(a.scores);
-  updateMobileBar(a.scores);
+  // No words yet: the report shows the welcome card, so nothing else may show
+  // a score either (an empty article still computes e.g. Readability 80).
+  const shownScores = a.stats.words
+    ? a.scores
+    : {
+        ...a.scores,
+        seo: { ...a.scores.seo, value: null },
+        readability: { ...a.scores.readability, value: null },
+      };
+  announceScores(shownScores);
+  updateMobileBar(shownScores);
   const lang = a.language;
   $('#language-detected').textContent = lang.source === 'override' ? '' : `Detected: ${lang.name}`;
 }
