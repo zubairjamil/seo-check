@@ -27,6 +27,7 @@ export function renderReport(root, a, ui) {
   }
   root.append(
     scoresBlock(a, ui),
+    finalCheckNote(),
     fixFirstBlock(a, ui),
     statsBlock(a, ui),
     previewBlock(a, ui),
@@ -141,6 +142,20 @@ function welcomeBlock(ui) {
         )
       : null,
     el('p', { class: 'hint' }, 'Everything runs in your browser. Nothing you paste is uploaded.'),
+  );
+}
+
+function finalCheckNote() {
+  return el(
+    'aside',
+    { class: 'report-note', 'aria-label': 'About these scores' },
+    el('span', { class: 'report-note__icon', 'aria-hidden': 'true' }, 'i'),
+    el(
+      'p',
+      {},
+      el('strong', {}, 'Scored against Google’s guidelines. '),
+      'Do your final SEO check inside your website too. Your SEO plugin (such as Rank Math or Yoast) is connected to your site, so it knows your other pages, your data and your goals, and can guide you further.',
+    ),
   );
 }
 
@@ -355,21 +370,32 @@ function statsBlock(a, ui) {
 }
 
 function previewBlock(a, ui) {
-  const tab = (mode, label) =>
-    el(
+  // Switching device swaps only the preview, so the page never jumps.
+  let serp = searchPreview(a, ui.preview);
+  const tabs = [];
+  const tab = (mode, label) => {
+    const t = el(
       'button',
       {
         type: 'button',
         role: 'tab',
         class: 'seg__btn',
         'aria-selected': String(ui.preview === mode),
+        dataset: { focusKey: `preview-${mode}` },
         onclick: () => {
           ui.preview = mode;
-          ui.onChange();
+          ui.previewAuto = false;
+          for (const other of tabs) other.setAttribute('aria-selected', String(other === t));
+          const next = searchPreview(a, mode);
+          serp.replaceWith(next);
+          serp = next;
         },
       },
       label,
     );
+    tabs.push(t);
+    return t;
+  };
   return el(
     'section',
     { class: 'card preview', 'aria-labelledby': 'preview-h' },
@@ -384,7 +410,7 @@ function previewBlock(a, ui) {
           tab('desktop', 'Desktop'),
           tab('mobile', 'Mobile'),
         ),
-        searchPreview(a, ui.preview),
+        serp,
       ],
     ),
   );
@@ -400,6 +426,7 @@ function controlsBlock(a, ui) {
         type: 'button',
         class: 'seg__btn',
         'aria-pressed': String(ui.filter === value),
+        dataset: { focusKey: `filter-${value}` },
         onclick: () => {
           ui.filter = value;
           ui.onChange();

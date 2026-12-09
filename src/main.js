@@ -44,7 +44,9 @@ const SAVE_DELAY = 2000;
 const ui = {
   filter: 'all',
   collapsed: new Set(),
-  preview: 'desktop',
+  // Phones see the mobile Google preview first; a tap on a tab overrides it.
+  preview: matchMedia('(max-width: 900px)').matches ? 'mobile' : 'desktop',
+  previewAuto: true,
   history: null,
   onChange: () => render(),
   onCopy,
@@ -174,12 +176,38 @@ function runAnalysis() {
 function render() {
   if (!session.lastAnalysis) return;
   const a = session.lastAnalysis;
-  renderReport($('#report'), a, ui);
+  renderReportInPlace(a);
   announceScores(a.scores);
   updateMobileBar(a.scores);
   const lang = a.language;
   $('#language-detected').textContent = lang.source === 'override' ? '' : `Detected: ${lang.name}`;
 }
+
+// Re-render the report without moving the page: keep the sidebar's and the
+// window's scroll position, and keep focus on the control that was clicked.
+function renderReportInPlace(a) {
+  const root = $('#report');
+  const aside = $('.app__right');
+  const asideTop = aside.scrollTop;
+  const pageY = window.scrollY;
+  const focusKey = document.activeElement?.closest?.('#report')
+    ? document.activeElement.dataset.focusKey
+    : null;
+  root.style.minHeight = `${root.offsetHeight}px`;
+  renderReport(root, a, ui);
+  root.style.minHeight = '';
+  if (focusKey)
+    root.querySelector(`[data-focus-key="${focusKey}"]`)?.focus({ preventScroll: true });
+  aside.scrollTop = asideTop;
+  if (window.scrollY !== pageY) window.scrollTo({ top: pageY, behavior: 'instant' });
+}
+
+// Follow the screen size for the Google preview until the user picks a tab.
+matchMedia('(max-width: 900px)').addEventListener('change', (e) => {
+  if (!ui.previewAuto) return;
+  ui.preview = e.matches ? 'mobile' : 'desktop';
+  render();
+});
 
 // ---------- mobile score bar ----------
 // On small screens the report sits below the editor; this bar keeps both
