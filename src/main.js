@@ -75,6 +75,9 @@ const session = {
   sourceDoc: null,
   userWords: loadUserWords(),
   grammarOn: getFlag('grammar'),
+  // The visitor allowed the 8 MB download once: from then on the switch just
+  // turns grammar on and off, without asking again.
+  grammarAllowed: getFlag('grammar-allowed') || getFlag('grammar'),
   spellingOn: !getFlag('spelling-off'),
 };
 let analyzeTimer = 0;
@@ -542,12 +545,30 @@ function askGrammarDownload() {
   });
 }
 
+/** True when the grammar file is already in this browser (or on disk offline). */
+async function grammarFileCached() {
+  if (location.protocol === 'file:') return true; // the offline copy ships with it
+  try {
+    const res = await fetch(new URL(`${GRAMMAR_FILE}.wasm`, location.href), {
+      cache: 'only-if-cached',
+      mode: 'same-origin',
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function onEnableGrammar() {
-  // Already allowed on this device (or a retry after a failed download): no need to ask again.
-  if (!session.grammarOn && !(await askGrammarDownload())) {
+  // Ask only the first time: not when it was allowed before, the engine is
+  // already loaded, or the file is already in the browser's cache.
+  const known = session.grammarAllowed || grammarRequested || (await grammarFileCached());
+  if (!known && !(await askGrammarDownload())) {
     syncSwitches(); // stays unchecked
     return;
   }
+  session.grammarAllowed = true;
+  setFlag('grammar-allowed', true);
   session.grammarOn = true;
   setFlag('grammar', true);
   syncSwitches();
@@ -769,6 +790,7 @@ $('#clear-data').addEventListener('click', () => {
   session.keywordSeen.clear();
   session.userWords = [];
   session.grammarOn = false;
+  session.grammarAllowed = false;
   session.spellingOn = true;
   syncSwitches();
   reanalyze();
