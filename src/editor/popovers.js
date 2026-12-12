@@ -243,3 +243,68 @@ export function setupSpellPopover(editor, host, hooks) {
   });
   return { open, close };
 }
+
+/** Readability popover: click a marked sentence to see what is wrong and how to fix it. */
+export function setupReadPopover(editor, host) {
+  const panel = el('div', {
+    class: 'popover popover--spell',
+    role: 'dialog',
+    'aria-label': 'Readability',
+    hidden: true,
+  });
+  host.appendChild(panel);
+  const close = () => {
+    panel.hidden = true;
+  };
+  const open = ({ from, title, tip, source, onShowCheck }) => {
+    clear(panel);
+    panel.append(
+      el('p', { class: 'popover__title' }, title),
+      el('p', { class: 'popover__file' }, tip),
+      source
+        ? el(
+            'a',
+            { href: source, target: '_blank', rel: 'noopener noreferrer', class: 'popover__ref' },
+            'Why it matters ↗',
+          )
+        : null,
+      el(
+        'div',
+        { class: 'popover__actions' },
+        onShowCheck
+          ? el(
+              'button',
+              {
+                type: 'button',
+                class: 'btn btn--ghost btn--small',
+                onclick: () => {
+                  close();
+                  onShowCheck();
+                },
+              },
+              'See the check',
+            )
+          : null,
+        el(
+          'button',
+          { type: 'button', class: 'btn btn--ghost btn--small', onclick: close },
+          'Got it',
+        ),
+      ),
+    );
+    const hostRect = host.getBoundingClientRect();
+    let bottom = hostRect.top + 40;
+    try {
+      bottom = editor.view.coordsAtPos(from).bottom;
+    } catch {
+      /* no layout (tests) */
+    }
+    panel.style.top = `${Math.max(8, bottom - hostRect.top + 6)}px`;
+    panel.hidden = false;
+  };
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && !panel.hidden && close());
+  document.addEventListener('mousedown', (e) => {
+    if (!panel.hidden && !panel.contains(e.target) && !e.target.closest?.('.read-mark')) close();
+  });
+  return { open, close };
+}

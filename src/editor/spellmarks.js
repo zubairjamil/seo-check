@@ -81,3 +81,79 @@ export function clearSpellMarks(editor) {
     editor.state.tr.setMeta(spellKey, DecorationSet.empty).setMeta('addToHistory', false),
   );
 }
+
+// ---------- readability marks ----------
+export const readKey = new PluginKey('seoReadability');
+
+export const ReadMarks = Extension.create({
+  name: 'seoReadMarks',
+  addOptions: () => ({ onClick: null }),
+  addProseMirrorPlugins() {
+    const options = this.options;
+    return [
+      new Plugin({
+        key: readKey,
+        state: {
+          init: () => DecorationSet.empty,
+          apply(tr, set) {
+            const next = tr.getMeta(readKey);
+            if (next !== undefined) return next;
+            return tr.docChanged ? set.map(tr.mapping, tr.doc) : set;
+          },
+        },
+        props: {
+          decorations: (state) => readKey.getState(state),
+          handleClick(view, pos, event) {
+            if (!options.onClick) return false;
+            const hits = readKey
+              .getState(view.state)
+              .find(pos, pos)
+              .filter((d) => d.spec.mark);
+            // The sentence-level mark is more useful than the paragraph one.
+            const hit = hits.find((d) => !d.spec.mark.node) || hits[0];
+            if (hit) options.onClick({ from: hit.from, mark: hit.spec.mark, event });
+            return false;
+          },
+        },
+      }),
+    ];
+  },
+});
+
+const squash = (s) => s.replace(/\s+/g, ' ').trim();
+
+/**
+ * Mark readability problems (long sentences, passive voice…) from the last analysis.
+ * @param {import('@tiptap/core').Editor} editor
+ * @param {{from: number, to: number, kind: string, label: string, text?: string, node?: boolean}[]} marks
+ */
+export function showReadMarks(editor, marks = []) {
+  const doc = editor.state.doc;
+  const size = doc.content.size;
+  const decos = [];
+  for (const m of marks) {
+    if (!(m.to > m.from) || m.to > size) continue;
+    const attrs = { class: `read-mark read-mark--${m.kind}`, 'data-read-label': m.label };
+    if (m.node) {
+      const node = doc.nodeAt(m.from);
+      if (!node || node.nodeSize !== m.to - m.from) continue;
+      decos.push(Decoration.node(m.from, m.to, attrs, { mark: m }));
+    } else {
+      if (m.text && squash(doc.textBetween(m.from, m.to, ' ')) !== squash(m.text)) continue;
+      decos.push(Decoration.inline(m.from, m.to, attrs, { mark: m }));
+    }
+  }
+  editor.view.dispatch(
+    editor.state.tr
+      .setMeta(readKey, DecorationSet.create(doc, decos))
+      .setMeta('addToHistory', false),
+  );
+  return decos.length;
+}
+
+export function clearReadMarks(editor) {
+  if (!readKey.getState(editor.state)?.find().length) return;
+  editor.view.dispatch(
+    editor.state.tr.setMeta(readKey, DecorationSet.empty).setMeta('addToHistory', false),
+  );
+}

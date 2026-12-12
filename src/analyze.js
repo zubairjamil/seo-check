@@ -1,3 +1,4 @@
+import { readabilityMarks } from './quality/marks.js';
 import { buildContext } from './checks/context.js';
 import { runChecks } from './checks/registry.js';
 import { scoreAll, groupSummaries, fixFirst } from './score.js';
@@ -20,6 +21,8 @@ export function analyze(doc, rawInputs = {}, tools = {}) {
 
   return {
     version: 1,
+    // Each readability problem with its place, for the editor's marks.
+    marks: readabilityMarks(ctx),
     inputs: { ...ctx.inputs, now: ctx.now.toISOString() },
     language: ctx.language,
     preset: ctx.preset,

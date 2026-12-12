@@ -3,8 +3,19 @@ import './styles.css';
 import { createEditor, makeH1, hasH1 } from './editor/setup.js';
 import { createToolbar } from './editor/toolbar.js';
 import { showHighlights, clearHighlights } from './editor/highlight.js';
-import { showSpellMarks, clearSpellMarks } from './editor/spellmarks.js';
-import { setupImagePopover, setupLinkPrompt, setupSpellPopover } from './editor/popovers.js';
+import {
+  showSpellMarks,
+  clearSpellMarks,
+  showReadMarks,
+  clearReadMarks,
+} from './editor/spellmarks.js';
+import { MARK_KINDS } from './quality/marks.js';
+import {
+  setupImagePopover,
+  setupLinkPrompt,
+  setupSpellPopover,
+  setupReadPopover,
+} from './editor/popovers.js';
 import { cleanPastedHtml } from './editor/pasteClean.js';
 import { renderReport } from './report/render.js';
 import { reportToText } from './report/text.js';
@@ -79,6 +90,7 @@ const session = {
   // turns grammar on and off, without asking again.
   grammarAllowed: getFlag('grammar-allowed') || getFlag('grammar'),
   spellingOn: !getFlag('spelling-off'),
+  readMarksOn: !getFlag('read-marks-off'),
 };
 let analyzeTimer = 0;
 let dictionaryTimer = 0;
@@ -380,8 +392,14 @@ function unknownWords() {
 
 /** Red underlines in the editor for the words the spelling check flags. */
 function updateSpellMarks() {
-  if (!session.spellingOn) return clearSpellMarks(editor);
-  showSpellMarks(editor, unknownWords());
+  if (session.spellingOn) showSpellMarks(editor, unknownWords());
+  else clearSpellMarks(editor);
+  if (session.readMarksOn) showReadMarks(editor, session.lastAnalysis?.marks || []);
+  else clearReadMarks(editor);
+  const legend = $('#read-legend');
+  legend.hidden = !session.readMarksOn && !session.spellingOn;
+  for (const li of legend.children)
+    li.hidden = li.querySelector('.spell-err') ? !session.spellingOn : !session.readMarksOn;
 }
 
 function reanalyze() {
@@ -579,6 +597,7 @@ if (session.grammarOn) startGrammar();
 
 // ---------- spelling and grammar switches ----------
 function syncSwitches() {
+  $('#read-switch').checked = session.readMarksOn;
   $('#spell-switch').checked = session.spellingOn;
   $('#grammar-switch').checked = session.grammarOn;
 }
@@ -586,6 +605,17 @@ $('#spell-switch').addEventListener('change', (e) => {
   session.spellingOn = e.target.checked;
   setFlag('spelling-off', !session.spellingOn);
   reanalyze();
+});
+$('#read-switch').addEventListener('change', (e) => {
+  session.readMarksOn = e.target.checked;
+  setFlag('read-marks-off', !session.readMarksOn);
+  updateSpellMarks();
+});
+// Recheck all: run every check again on the current text and settings.
+$('#recheck').addEventListener('click', () => {
+  hideHighlights();
+  reanalyze();
+  notify('Rechecked: spelling, readability and SEO are up to date.');
 });
 $('#grammar-switch').addEventListener('change', (e) => {
   if (e.target.checked) return onEnableGrammar();
@@ -739,7 +769,25 @@ const editor = createEditor($('#editor'), {
   },
   onImageInserted: (pos) => setTimeout(() => popover.open(pos), 50),
   onSpellClick: (hit) => spellPopover.open(hit),
+  onReadClick: ({ from, mark }) => {
+    // Same rule and reference as the check it belongs to.
+    const check = session.lastAnalysis?.checks.find((c) => c.id === mark.check);
+    readPopover.open({
+      from,
+      title: mark.label,
+      tip: MARK_KINDS[mark.kind]?.tip || '',
+      source: check?.source,
+      onShowCheck: check
+        ? () => {
+            const row = document.getElementById(`check-${check.id}`);
+            row?.closest('details')?.setAttribute('open', '');
+            row?.scrollIntoView({ block: 'center' });
+          }
+        : null,
+    });
+  },
 });
+const readPopover = setupReadPopover(editor, $('.editor-card'));
 const spellPopover = setupSpellPopover(editor, $('.editor-card'), {
   suggestionsFor: (word) =>
     unknownWords().find((u) => u.word.toLowerCase() === word.toLowerCase())?.suggestions || [],
@@ -792,6 +840,7 @@ $('#clear-data').addEventListener('click', () => {
   session.grammarOn = false;
   session.grammarAllowed = false;
   session.spellingOn = true;
+  session.readMarksOn = true;
   syncSwitches();
   reanalyze();
   notify(

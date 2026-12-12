@@ -4,7 +4,7 @@ import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import { ImageX, VideoEmbed, TocBlock, HeadingIds } from './extensions.js';
 import { Highlights } from './highlight.js';
-import { SpellMarks } from './spellmarks.js';
+import { SpellMarks, ReadMarks } from './spellmarks.js';
 import { cleanPastedHtml } from './pasteClean.js';
 import { detectInput } from '../parse/detect.js';
 import { markdownToDom } from '../parse/markdown.js';
@@ -72,6 +72,7 @@ export function createEditor(element, hooks) {
       HeadingIds,
       Highlights,
       SpellMarks.configure({ onClick: (hit) => hooks.onSpellClick?.(hit) }),
+      ReadMarks.configure({ onClick: (hit) => hooks.onReadClick?.(hit) }),
       Placeholder.configure({ placeholder: 'Paste your article here, or start writing…' }),
     ],
     editorProps: {
