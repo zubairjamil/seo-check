@@ -32,6 +32,18 @@ ok(
   'device note present, blocker-safe names',
 );
 
+const writer = await get(fresh('writer/'));
+const writerHtml = await writer.text();
+ok(
+  writer.status === 200 && /AI SEO Writer/.test(writerHtml),
+  'AI writer page loads',
+  `HTTP ${writer.status}`,
+);
+ok(
+  /connect-src[^;]*https:/.test(writerHtml) && !/connect-src[^;]*https:/.test(html),
+  'only the writer page may call AI providers',
+);
+
 const http = await fetch(BASE.replace('https:', 'http:'), { redirect: 'manual' });
 ok(
   [301, 302, 308].includes(http.status) && /^https:/.test(http.headers.get('location') || ''),

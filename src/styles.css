@@ -2075,3 +2075,24 @@ select:disabled {
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* Checker / AI writer links in the header */
+.writer-nav {
+  display: flex;
+  gap: 16px;
+  font-weight: 600;
+}
+.writer-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.writer-nav a[aria-current='page'],
+.writer-nav a:hover {
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .writer-nav {
+    gap: 10px;
+    font-size: 0.9rem;
+  }
+}

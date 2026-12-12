@@ -37,8 +37,20 @@ only used for version control (no CI, no deploy).
    breadcrumbs and `sitemap.xml`.
 2. Copy `index.html`, `.htaccess`, `og-image.jpg`, `robots.txt`, `sitemap.xml`,
    `THIRD_PARTY_LICENSES.md` and `grammar-engine-*.wasm` from `dist/` to the
-   site folder. (`grammar-engine-*.js` is only for the offline copy.)
+   site folder, and `dist/writer/index.html` to `writer/index.html`.
+   (`grammar-engine-*.js` is only for the offline copy.)
 3. Test the live site: `npm run check:live`.
+
+## AI writer (`/writer/`)
+
+A second page that writes articles to the checker's rules. Each visitor brings
+their own key (Anthropic, Google Gemini, OpenAI, or any OpenAI-compatible API);
+requests go straight from their browser to that provider, so the site has no
+server code and no AI cost. Flow: brief → plan (editable) → draft → check with
+the same analysis worker → up to two automatic revisions for failing checks →
+open in the checker. The rules come from `src/writer/rules.js`, built from the
+same presets and thresholds as the checks. Claude calls use the official
+`@anthropic-ai/sdk` (browser mode).
 
 ## Writing quality
 

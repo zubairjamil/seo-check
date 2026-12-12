@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build -c vite.writer.config.js",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -32,6 +32,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@mozilla/readability": "^0.6.0",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-image": "^3.35.2",

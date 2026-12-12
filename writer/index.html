@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' file:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>AI SEO Writer – Write Articles That Pass SEO Checks</title>
+    <link rel="canonical" href="https://seo.saasnudge.com/writer/" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AI SEO Writer – Write Articles That Pass SEO Checks" />
+    <meta property="og:url" content="https://seo.saasnudge.com/writer/" />
+    <meta property="og:image" content="https://seo.saasnudge.com/og-image.jpg" />
+    <meta
+      name="description"
+      content="Free AI SEO writer: bring your own Claude, Gemini or OpenAI key and get an article written to pass 50 SEO and readability checks. Runs in your browser."
+    />
+    <meta name="theme-color" content="#4f46e5" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 34l9 9 19-21' stroke='white' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href="../" aria-label="SEO Content Checker, home">
+          <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#6366f1" />
+                <stop offset="1" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#g1)" />
+            <path
+              d="M18 34l9 9 19-21"
+              stroke="#fff"
+              stroke-width="7"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand__name">SEO Content Checker</span>
+        </a>
+        <nav class="writer-nav" aria-label="Tools">
+          <a href="../">Checker</a>
+          <a href="./" aria-current="page">AI writer</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap writer" id="top">
+      <section class="writer-intro">
+        <h1>AI SEO writer</h1>
+        <p class="lede">
+          Bring your own AI key. The writer plans and writes your article to follow the same 50 SEO
+          and readability rules the checker uses, checks it, fixes what fails, then opens it in the
+          checker for your final edit.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="ai-h">
+        <h2 id="ai-h" class="card__title">1. Your AI provider</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="w-provider">Provider</label>
+            <select id="w-provider"></select>
+          </div>
+          <div class="field">
+            <label for="w-model">Model</label>
+            <input
+              id="w-model"
+              list="w-models"
+              autocomplete="off"
+              placeholder="Enter your key to load models"
+            />
+            <datalist id="w-models"></datalist>
+            <p class="hint" id="w-model-hint"></p>
+          </div>
+        </div>
+        <div class="field" id="w-base-field" hidden>
+          <label for="w-base">API address</label>
+          <input
+            id="w-base"
+            type="url"
+            placeholder="https://openrouter.ai/api/v1"
+            autocomplete="off"
+          />
+          <p class="hint">The OpenAI-compatible base address, ending before /chat/completions.</p>
+        </div>
+        <div class="field">
+          <label for="w-key">API key</label>
+          <div class="key-row">
+            <input id="w-key" type="password" autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn btn--ghost btn--small" id="w-key-show">Show</button>
+          </div>
+          <p class="hint" id="w-key-hint"></p>
+          <label class="check"
+            ><input type="checkbox" id="w-remember" /> Remember the key on this device</label
+          >
+        </div>
+        <p class="writer-privacy" id="w-privacy">
+          🔒 Your key and your text go straight from this browser to the provider you choose. This
+          site never sees them, and the provider bills your own account.
+        </p>
+      </section>
+
+      <form class="card" id="w-brief" aria-labelledby="brief-h">
+        <h2 id="brief-h" class="card__title">2. Your brief</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="b-topic">Topic <span class="hint">required</span></label>
+            <input id="b-topic" required placeholder="How to choose running shoes" />
+          </div>
+          <div class="field">
+            <label for="b-keyword">Focus keyword <span class="hint">required</span></label>
+            <input id="b-keyword" required placeholder="running shoes" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="b-type">Content type</label>
+            <select id="b-type">
+              <option value="blog">Blog post (~1,000 words)</option>
+              <option value="pillar">Pillar / guide (~2,000 words)</option>
+              <option value="landing">Landing page (~400 words)</option>
+              <option value="product">Product page (~200 words)</option>
+              <option value="news">News article (~400 words)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="b-dialect">Spelling</label>
+            <select id="b-dialect">
+              <option value="us">US English</option>
+              <option value="gb">UK English</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="b-tone">Tone</label>
+            <select id="b-tone">
+              <option>friendly, clear</option>
+              <option>professional</option>
+              <option>expert, technical</option>
+              <option>conversational</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="b-audience">Audience <span class="hint">optional</span></label>
+          <input id="b-audience" placeholder="beginners who run 2–3 times a week" />
+        </div>
+        <div class="field">
+          <label for="b-notes"
+            >Your notes and experience
+            <span class="hint">recommended: makes the article original and helpful</span></label
+          >
+          <textarea
+            id="b-notes"
+            rows="5"
+            placeholder="What you know first-hand, examples, your opinion, facts you can stand behind…"
+          ></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="b-site">Your website <span class="hint">optional</span></label>
+            <input id="b-site" type="url" placeholder="https://example.com" />
+          </div>
+          <div class="field">
+            <label for="b-related"
+              >Related terms <span class="hint">optional, comma-separated</span></label
+            >
+            <input id="b-related" placeholder="cushioning, heel drop, gait" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="b-internal"
+              >Your pages to link to <span class="hint">one URL per line</span></label
+            >
+            <textarea
+              id="b-internal"
+              rows="3"
+              placeholder="https://example.com/trail-shoes"
+            ></textarea>
+          </div>
+          <div class="field">
+            <label for="b-external"
+              >Sources to cite <span class="hint">one URL per line</span></label
+            >
+            <textarea
+              id="b-external"
+              rows="3"
+              placeholder="https://www.example.org/study"
+            ></textarea>
+          </div>
+        </div>
+        <p class="hint">
+          The writer only links to the URLs you give, so links are never made up. Without them, the
+          link checks stay open for you to finish in the checker.
+        </p>
+        <div class="writer-actions">
+          <button type="submit" class="btn btn--primary" id="w-plan-btn">Plan the article</button>
+        </div>
+      </form>
+
+      <section class="card" id="w-plan" aria-labelledby="plan-h" hidden>
+        <h2 id="plan-h" class="card__title">3. The plan <span class="hint">edit anything</span></h2>
+        <div class="field">
+          <label for="p-title">SEO title</label>
+          <input id="p-title" />
+          <p class="hint" id="p-title-count"></p>
+        </div>
+        <div class="field">
+          <label for="p-meta">Meta description</label>
+          <textarea id="p-meta" rows="2"></textarea>
+          <p class="hint" id="p-meta-count"></p>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="p-h1">H1</label><input id="p-h1" /></div>
+          <div class="field"><label for="p-slug">URL slug</label><input id="p-slug" /></div>
+        </div>
+        <h3 class="writer-sub">Sections</h3>
+        <ol class="plan-sections" id="p-sections"></ol>
+        <button type="button" class="btn btn--ghost btn--small" id="p-add">+ Add a section</button>
+        <div class="writer-actions">
+          <button type="button" class="btn btn--ghost" id="p-replan">Plan again</button>
+          <button type="button" class="btn btn--primary" id="w-write-btn">Write the article</button>
+        </div>
+      </section>
+
+      <section class="card" id="w-progress" aria-labelledby="prog-h" hidden>
+        <h2 id="prog-h" class="card__title">4. Writing</h2>
+        <ol class="progress-steps" id="w-steps" aria-live="polite"></ol>
+      </section>
+
+      <section class="card" id="w-result" aria-labelledby="res-h" hidden>
+        <h2 id="res-h" class="card__title">5. Your article</h2>
+        <div class="result-scores" id="w-scores"></div>
+        <div id="w-left"></div>
+        <div class="writer-actions">
+          <button type="button" class="btn btn--primary" id="w-open">Open in the checker</button>
+          <button type="button" class="btn btn--ghost" id="w-copy">Copy Markdown</button>
+          <button type="button" class="btn btn--ghost" id="w-download">Download .md</button>
+          <button type="button" class="btn btn--ghost" id="w-again">Write again</button>
+        </div>
+        <div class="result-meta" id="w-meta"></div>
+        <div class="result-preview" id="w-editor"></div>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="help" aria-labelledby="w-faq">
+        <h2 id="w-faq">How does the AI SEO writer work?</h2>
+        <p>
+          You give a topic, a focus keyword and your own notes. The writer asks the AI model you
+          choose for a plan, then a full draft that follows the checker’s rules: keyword placement,
+          title and description length, one H1, short sentences and paragraphs, active voice,
+          subheadings, lists and a short answer near the top.
+        </p>
+        <p>
+          It then checks the draft with the same checker you use on the main page. Anything that
+          fails goes back to the model with the exact problem to fix, up to two times.
+        </p>
+        <h2>Is my API key safe?</h2>
+        <p>
+          Your key is used only in your browser, to call the provider directly. It is never sent to
+          this site. Unless you tick “Remember the key on this device”, it is forgotten when you
+          close the tab. You can remove it any time with <em>Clear my data</em> on the checker.
+        </p>
+        <h2>Should I publish AI text as it is?</h2>
+        <p>
+          No. Google rewards helpful, people-first content, whoever writes it, and treats mass-made
+          text as spam. Add your own experience, check every fact, and finish the article in the
+          checker before you publish.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <p>
+          No cookies, no tracking. Your text goes only to the AI provider you choose, with your own
+          key.
+        </p>
+        <span class="site-footer__links">
+          <a href="../">SEO checker</a>
+          <a href="../THIRD_PARTY_LICENSES.md">Licences</a>
+        </span>
+      </div>
+    </footer>
+    <script type="module" src="../src/writer/main.js"></script>
+  </body>
+</html>
